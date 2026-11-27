@@ -1,3 +1,8 @@
+@font-face {
+  font-family: quicksand;
+  src: url("../public/Quicksand-VariableFont_wght.ttf");
+}
+
 *,
 #root,
 html,
@@ -6,6 +11,8 @@ body {
   padding: 0;
 
   box-sizing: border-box;
+
+  font-family: quicksand;
 }
 
 #root,
