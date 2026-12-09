@@ -1,14 +1,21 @@
 import "./App.css";
 
+// Hook
+import { useState } from "react";
+
 // Components
+import Dock from "./components/Dock/Dock";
 import Water from "./components/Water/Water";
 
 export default function App() {
+  // States
+  const [mode, setMode] = useState("halt");
+
   return (
     <div className="app">
-      <div className="dock"></div>
+      <Dock mode={mode} setMode={setMode} />
 
-      <Water />
+      <Water mode={mode} />
     </div>
   );
 }
