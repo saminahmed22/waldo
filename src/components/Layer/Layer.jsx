@@ -174,7 +174,7 @@ export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
 
   return (
     <div
-      className={`layer`}
+      className={styles.layer}
       style={{ zIndex: 100 - level * 2, ...layerStyles }}
     >
       {getElements()}
