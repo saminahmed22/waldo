@@ -1,0 +1,26 @@
+.targetContainer {
+  height: 45px;
+  width: 45px;
+
+  display: grid;
+  place-items: center;
+
+  background-color: #44a5f0;
+  background-image: url("../../assets/waves.gif");
+  background-size: auto 45px;
+  background-repeat: repeat;
+
+  border: 2px solid rgba(0, 0, 0, 0.396);
+  border-radius: 50%;
+
+  cursor: pointer;
+}
+
+.targetImg {
+  height: 45px;
+  width: 45px;
+
+  border-radius: 50%;
+
+  rotate: 90deg;
+}
