@@ -1,0 +1,179 @@
+.dock {
+  height: 100px;
+  width: 100%;
+
+  display: none;
+  align-items: center;
+  grid-template-columns: 0.5fr 0.5fr auto;
+  grid-template-rows: 1fr;
+
+  background-image: url("../../assets/dock.png");
+  background-size: 40% auto;
+  background-repeat: repeat-x;
+  background-position: bottom;
+
+  image-rendering: pixelated;
+
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.8));
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  z-index: 1000;
+
+  @media (max-width: 800px) {
+    background-size: 100% auto;
+  }
+}
+
+.gameModeSelectBtnContainer {
+  grid-column: 1 / 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 50px;
+}
+
+.gameModeSelectBtn {
+  height: 40px;
+  width: 140px;
+
+  border: none;
+
+  --pixel: 4px;
+  clip-path: polygon(
+    0 calc(var(--pixel) * 2),
+    var(--pixel) calc(var(--pixel) * 2),
+    var(--pixel) var(--pixel),
+    calc(var(--pixel) * 2) var(--pixel),
+    calc(var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) var(--pixel),
+    calc(100% - var(--pixel)) var(--pixel),
+    calc(100% - var(--pixel)) calc(var(--pixel) * 2),
+    100% calc(var(--pixel) * 2),
+    100% calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel) * 2),
+    0 calc(100% - var(--pixel) * 2)
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.timedBtn {
+  background-color: rgb(136, 167, 240);
+}
+
+.freeBtn {
+  background-color: rgb(115, 189, 224);
+}
+
+/* targetsContainer */
+.targetsContainer {
+  height: fit-content;
+  width: fit-content;
+
+  justify-self: center;
+
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+
+  color: white;
+  background-color: rgba(0, 0, 0, 0.5);
+
+  --pixel: 4px;
+  clip-path: polygon(
+    0 calc(var(--pixel) * 2),
+    var(--pixel) calc(var(--pixel) * 2),
+    var(--pixel) var(--pixel),
+    calc(var(--pixel) * 2) var(--pixel),
+    calc(var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) var(--pixel),
+    calc(100% - var(--pixel)) var(--pixel),
+    calc(100% - var(--pixel)) calc(var(--pixel) * 2),
+    100% calc(var(--pixel) * 2),
+    100% calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel) * 2),
+    0 calc(100% - var(--pixel) * 2)
+  );
+
+  padding: 0 10px 10px 10px;
+}
+
+.targetList {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.targetsContainerHeader {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Exit */
+.exitBtn {
+  height: 50px;
+  width: 50px;
+
+  display: grid;
+  place-items: center;
+
+  background-color: transparent;
+
+  border: none;
+  --pixel: 4px;
+  clip-path: polygon(
+    0 calc(var(--pixel) * 2),
+    var(--pixel) calc(var(--pixel) * 2),
+    var(--pixel) var(--pixel),
+    calc(var(--pixel) * 2) var(--pixel),
+    calc(var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) var(--pixel),
+    calc(100% - var(--pixel)) var(--pixel),
+    calc(100% - var(--pixel)) calc(var(--pixel) * 2),
+    100% calc(var(--pixel) * 2),
+    100% calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel) * 2),
+    0 calc(100% - var(--pixel) * 2)
+  );
+
+  background-color: rgba(0, 0, 0, 0.5);
+
+  margin-right: 50px;
+}
