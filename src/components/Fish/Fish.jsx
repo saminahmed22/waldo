@@ -1,95 +1,123 @@
 import styles from "./Fish.module.css";
 
 // Hooks
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 // Helpers
-import getViewPortSize from "../../helpers/getViewPortSize";
-import { animatedPoints } from "happy-dom/lib/PropertySymbol";
+import { getTargetPositions } from "../../helpers/math";
 
 export default function Fish({
-  name,
-  top = "0px",
-  left = "0px",
-  angle = "90",
+  fishId = null,
+  topPos = 0,
+  leftPos = 0,
+  angle = 0,
 }) {
-  if (!name) {
-    throw new Error("No name has been provided.");
+  if (!fishId && fishId !== 0) {
+    throw new Error("No fishId has been provided.");
   }
 
   // Refs
   const fishRef = useRef();
-
-  const thresholds = useRef({
-    topStart: Number(top),
-    topEnd: Number(top) + 75,
-    leftStart: Number(left),
-    leftEnd: Number(left) + 75,
+  const statusRef = useRef({
+    xPos: leftPos,
+    yPos: topPos,
+    angle,
+    targetXPos: null,
+    targetYPos: null,
   });
 
   // Effects
+  // AnimateEffect
   useEffect(() => {
-    // fishRef.current.animate(
-    //   [
-    //     // key frames
-    //     { transform: "translateY(0vw)" },
-    //     { transform: "translateY(-100vw)" },
-    //   ],
-    //   {
-    //     // sync options
-    //     duration: 10000,
-    //     iterations: Infinity,
-    //   },
-    // );
+    const fishRefVar = fishRef.current;
 
-    //       θ = arctan(h / w)
-    // 18.4°
-    // Blue angle = 2θ
-    // 36.9°
-    // Yellow angle = 180° − 2θ
+    if (!fishRefVar) return;
 
-    const { top, left } = getViewPortSize();
+    // // Distance is 10000000000
+    // // Speed is 500000000
+    // // time = d/s
+    // const triggerSwim = ({ targetTopPos, targetLeftPost, angle = 70 }) => {
+    //   console.log("Called");
+    //   console.log(targetTopPos);
+    //   console.log(targetLeftPost);
+    //   console.log(angle);
 
-    const cornerAngle = Math.atan2(top, left) * 180;
+    //   const currentRotateValue = Number(
+    //     fishRefVar.style.rotate.replace("deg", ""),
+    //   );
 
-    const boundaries = 180 - cornerAngle;
+    //   const animateObj = fishRefVar.animate(
+    //     [
+    //       // { rotate: `${currentRotateValue}deg`, offset: 0.9 },
+    //       {
+    //         top: `${targetTopPos}px`,
+    //         left: `${targetLeftPost}px`,
+    //         // rotate: `${currentRotateValue + angle}deg`,
+    //       },
+    //     ],
 
-    const normalizedAngle = ((angle + 180) % 360) - 180;
+    //     {
+    //       // sync options
+    //       duration: 1,
+    //       iterations: 1,
+    //       fill: "forwards",
+    //       easing: "linear",
+    //     },
+    //   );
 
-    // const sideAngles = 2 * arctan;
+    //   return animateObj;
+    // };
 
-    // const vertAngles = 180 - sideAngles;
+    // const animationFlow = () => {
+    //   const { finalPos } = calculateValues({
+    //     topPos: fishStatusRef.current.topPos,
+    //     leftPos: fishStatusRef.current.leftPos,
+    //     angle: fishStatusRef.current.angle,
+    //   });
 
-    console.log({
-      top,
-      left,
-      cornerAngle,
-      boundaries,
-      // sideAngles,
-      // vertAngles,
-      angle,
-      normalizedAngle,
-    });
-  }, [left, top, angle]);
+    //   const swimAnimateObj = triggerSwim({
+    //     targetTopPos: finalPos.top - 75,
+    //     targetLeftPost: finalPos.left - 75,
+    //     angle: getRandomAngle(),
+    //   });
 
-  const url = new URL(`../../assets/fishies/${name}/anim.gif`, import.meta.url)
-    .href;
+    //   return swimAnimateObj;
+    // };
 
-  const styleObj = {
-    top: `${top}px`,
-    left: `${left}px`,
-    rotate: `${angle}deg`,
-  };
+    // const swimAnimateObj = animationFlow();
+
+    // swimAnimateObj.finished.then(() => {
+    //   swimAnimateObj.commitStyles(); // writes the final transform into element.style
+    //   swimAnimateObj.cancel(); // release the animation; the inline style stays
+    // });
+
+    const orchestrator = () => {
+      const targetPos = getTargetPositions({ topPos, leftPos, angle });
+    };
+
+    orchestrator();
+  }, [topPos, leftPos, angle]);
+
+  const gifURL = new URL(
+    `../../assets/fishies/${fishId}/anim.gif`,
+    import.meta.url,
+  ).href;
 
   return (
-    <img
-      className={`${styles.fish} ${styles.fishOne}`}
-      src={url}
-      alt={`Image of a ${name}`}
-      style={styleObj}
-      ref={fishRef}
-      draggable="false"
-    />
+    <>
+      <img
+        className={`${styles.fish} ${styles.fishOne}`}
+        src={gifURL}
+        style={{
+          top: `${topPos}px`,
+          left: `${leftPos}px`,
+          rotate: `${angle}deg`,
+        }}
+        alt={`Image of a fish`}
+        ref={fishRef}
+        draggable="false"
+      />
+    </>
   );
 }
 
