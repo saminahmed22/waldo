@@ -1,0 +1,228 @@
+.LeaderBoard {
+  position: relative;
+}
+
+.leaderBoardToggleBtn {
+  height: 50px;
+  width: 50px;
+
+  background: rgba(0, 0, 0, 0.4);
+
+  border: none;
+  --pixel: 4px;
+  clip-path: polygon(
+    0 calc(var(--pixel) * 2),
+    var(--pixel) calc(var(--pixel) * 2),
+    var(--pixel) var(--pixel),
+    calc(var(--pixel) * 2) var(--pixel),
+    calc(var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) var(--pixel),
+    calc(100% - var(--pixel)) var(--pixel),
+    calc(100% - var(--pixel)) calc(var(--pixel) * 2),
+    100% calc(var(--pixel) * 2),
+    100% calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel) * 2),
+    0 calc(100% - var(--pixel) * 2)
+  );
+
+  display: grid;
+  place-items: center;
+
+  justify-self: end;
+
+  margin-right: 20px;
+
+  transition: background 0.3s ease;
+}
+
+.leaderBoardToggleBtn:hover {
+  background: rgba(0, 0, 0);
+}
+
+.leaderBoardPopover {
+  min-height: 300px;
+  max-height: 500px;
+
+  width: 400px;
+
+  color: white;
+  background: rgba(0, 0, 0, 0.6);
+
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+
+  border: 1px solid black;
+  --pixel: 4px;
+  clip-path: polygon(
+    0 calc(var(--pixel) * 2),
+    var(--pixel) calc(var(--pixel) * 2),
+    var(--pixel) var(--pixel),
+    calc(var(--pixel) * 2) var(--pixel),
+    calc(var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) 0,
+    calc(100% - var(--pixel) * 2) var(--pixel),
+    calc(100% - var(--pixel)) var(--pixel),
+    calc(100% - var(--pixel)) calc(var(--pixel) * 2),
+    100% calc(var(--pixel) * 2),
+    100% calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel) * 2),
+    calc(100% - var(--pixel)) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) calc(100% - var(--pixel)),
+    calc(100% - var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) 100%,
+    calc(var(--pixel) * 2) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel)),
+    var(--pixel) calc(100% - var(--pixel) * 2),
+    0 calc(100% - var(--pixel) * 2)
+  );
+
+  margin: auto;
+
+  overflow: hidden;
+}
+
+.header {
+  height: 50px;
+  min-width: 100%;
+
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+
+  background: #000000;
+
+  position: relative;
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.refreshBtn {
+  height: 30px;
+  width: 30px;
+
+  justify-self: end;
+
+  display: grid;
+  place-items: center;
+
+  border: none;
+  background-color: transparent;
+
+  position: absolute;
+
+  margin-right: 10px;
+
+  img {
+    height: 25px;
+  }
+}
+
+.fetching {
+  animation: rotate 1s ease-in-out infinite forwards;
+}
+
+@keyframes rotate {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: 360deg;
+  }
+}
+
+.list {
+  min-height: 300px;
+  max-height: 450px;
+
+  overflow: hidden;
+}
+
+.table {
+  max-height: 425px;
+
+  font-family: inherit;
+  border-collapse: collapse;
+
+  display: grid;
+  grid-template-columns: 50px 1fr 100px;
+
+  overflow: auto;
+}
+
+tbody {
+  min-height: 300px;
+  max-height: 425px;
+
+  padding-bottom: 60px;
+}
+
+thead,
+tbody,
+tfoot,
+.tr {
+  display: contents;
+}
+
+.tr {
+  overflow: hidden;
+}
+
+.td {
+  text-align: left;
+  padding: 8px;
+
+  overflow: hidden;
+}
+
+.tableHeader {
+  height: 25px;
+
+  display: grid;
+  grid-template-columns: 50px 1fr 100px;
+
+  background: #000;
+
+  text-align: center;
+}
+
+.rankCell,
+.timeCell {
+  text-align: center;
+}
+
+.tr:nth-child(even) > .td {
+  background-color: rgba(0, 0, 0, 0.255);
+}
+
+.tr:nth-child(1) > .td {
+  background-color: rgba(255, 0, 111, 0.255);
+}
+
+.tr:nth-child(2) > .td {
+  background-color: rgba(0, 200, 255, 0.255);
+}
+
+.tr:nth-child(3) > .td {
+  background-color: rgba(255, 94, 0, 0.255);
+}
+
+.errorMessage {
+  text-align: center;
+}
