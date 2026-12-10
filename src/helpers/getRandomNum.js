@@ -1,15 +1,9 @@
-export function getRandomNum(range) {
-  if (!range && range !== 0) {
-    throw new Error("Range has not been provided.");
+export function getRandomNum({ min = 0, max = 10 }) {
+  const randomNum = Math.floor(Math.random() * (max + 1));
+
+  if (randomNum < min) {
+    return randomNum + min;
+  } else {
+    return randomNum;
   }
-
-  const randomNum = Math.floor(Math.random() * (range + 1));
-
-  return randomNum;
-}
-
-export function getRandomAngle() {
-  const randomAngle = getRandomNum(360);
-
-  return randomAngle > 360 ? Math.abs(360 - randomAngle) : randomAngle;
 }
