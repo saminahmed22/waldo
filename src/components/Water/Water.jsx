@@ -1,72 +1,206 @@
 import styles from "./Water.module.css";
 
 // Components
-import Fish from "../Fish/Fish";
-
+import Layer from "../Layer/Layer";
 // Helpers
-import getRandomNum from "../../helpers/getRandomNum";
-import getViewPortSize from "../../helpers/getViewPortSize";
-import getFishNames from "../../helpers/getFishNames";
+import { getRandomNum } from "../../helpers/getRandomNum";
 
-export default function Water() {
-  const getFishies = ({ count, isRandom = false, layer = 3 }) => {
-    const { top, left } = getViewPortSize();
+export default function Water({ mode }) {
+  const getAssetURL = ({ name }) => {
+    const assetURLs = import.meta.glob("../../assets/**", {
+      eager: true,
+      import: "default",
+    });
 
-    const fishArr = [];
+    const filteredURLs = Object.keys(assetURLs).filter((address) =>
+      address.includes(name),
+    );
 
-    /*
-    Subtracting 75 so that the fishes don't go outside the viewport
-    (each one covers an area of area 75*75 pixels)
-    */
+    const assetKeyAddress = filteredURLs[0];
+    const targetURL = assetURLs[assetKeyAddress];
 
-    const fishNames = getFishNames();
+    console.log(targetURL);
 
-    if (isRandom) {
-      for (let index = 0; index < count; index++) {
-        const len = fishNames.length;
-        const rand = getRandomNum(len);
-        const fishName = fishNames[rand >= 1 ? rand - 1 : rand];
-
-        fishArr.push(
-          <Fish
-            name={fishName}
-            key={`${fishName}_${index}_${layer}_${crypto.randomUUID()}`}
-            top={`${getRandomNum(top - 75)}`}
-            left={`${getRandomNum(left - 75)}`}
-            angle={`${getRandomNum(360)}`}
-          />,
-        );
-      }
-    } else {
-      while (fishArr.length < count) {
-        fishNames.forEach((fishName, index) => {
-          fishArr.push(
-            <Fish
-              name={fishName}
-              key={`${fishName}_${index}_${layer}_${crypto.randomUUID()}`}
-              top={`${getRandomNum(top - 75)}`}
-              left={`${getRandomNum(left - 75)}`}
-              angle={`${getRandomNum(360)}`}
-            />,
-          );
-        });
-      }
-    }
-
-    return fishArr.length > count ? fishArr.slice(0, count - 1) : fishArr;
+    return targetURL;
   };
 
   return (
-    <div className="water">
-      <div className={styles.waves}></div>
+    <div className={styles.water}>
+      <Layer
+        level={1}
+        elements={{
+          decors: {
+            count: 8,
+            adjustCountBasedOnViewPortSize: true,
+            randomOrder: false,
+            offsetX: 75,
+            offsetY: 75,
+            elementStyle: {
+              height: "75px",
+              width: "75px",
+              cursor: "pointer",
+              position: "absolute",
+              imageRendering: "pixelated",
+            },
 
-      <div className={`${styles.levelOne} ${styles.level}`}></div>
+            elementRandomStyle: () => {
+              return {
+                rotate: `${getRandomNum({ min: 0, max: 360 })}deg`,
+              };
+            },
+          },
+        }}
+        layerStyles={{
+          pointerEvents: "none",
+        }}
+      />
 
-      <div className={`${styles.levelTwo} ${styles.level}`}></div>
+      <Layer
+        level={2}
+        layerStyles={{
+          backgroundImage: `url("${getAssetURL({ name: "waves" })}")`,
+          backgroundColor: "#26acdc26",
+          backgroundSize: "auto 100px",
+          backgroundRepeat: "repeat",
+          opacity: 0.7,
+          imageRendering: "pixelated",
+          position: "absolute",
+          zIndex: 4,
+          pointerEvents: "none",
+        }}
+      />
 
-      <div className={`${styles.levelThree} ${styles.level}`}>
-        {getFishies({ count: 1 })}
-      </div>
+      <Layer
+        level={3}
+        layerStyles={{
+          backgroundColor: "#26acdccc",
+        }}
+        elements={{
+          fishies: {
+            count: 50,
+            adjustCountBasedOnViewPortSize: true,
+            randomOrder: false,
+            offsetX: 75,
+            offsetY: 75,
+            elementStyle: {
+              height: "75px",
+              width: "75px",
+              cursor: "pointer",
+              position: "absolute",
+              imageRendering: "pixelated",
+            },
+
+            elementRandomStyle: () => {
+              return {
+                rotate: `${getRandomNum({ min: 0, max: 360 })}deg`,
+              };
+            },
+          },
+        }}
+      />
+
+      <Layer
+        level={4}
+        layerStyles={{
+          backgroundColor: "#d3b9a2",
+        }}
+        elements={{
+          // rocks: {
+          //   count: 15,
+          //   adjustCountBasedOnViewPortSize: true,
+          //   randomOrder: false,
+          //   offsetX: 75,
+          //   offsetY: 75,
+          //   elementStyle: {
+          //     height: "75px",
+          //     width: "75px",
+          //     cursor: "pointer",
+          //     position: "absolute",
+          //     imageRendering: "pixelated",
+          //     outline: "1px solid red",
+          //   },
+          // },
+          // trees: {
+          //   count: 120,
+          //   adjustCountBasedOnViewPortSize: true,
+          //   randomOrder: false,
+          //   offsetX: 75,
+          //   offsetY: 75,
+          //   elementStyle: {
+          //     height: "75px",
+          //     width: "75px",
+          //     cursor: "pointer",
+          //     position: "absolute",
+          //     imageRendering: "pixelated",
+          //     outline: "1px solid blue",
+          //   },
+          //   elementRandomStyle: () => {
+          //     return {
+          //       transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
+          //     };
+          //   },
+          // },
+          circles: {
+            count: 120,
+            adjustCountBasedOnViewPortSize: true,
+            randomOrder: false,
+            offsetX: 75,
+            offsetY: 75,
+            elementStyle: {
+              height: "75px",
+              width: "75px",
+              cursor: "pointer",
+              position: "absolute",
+              imageRendering: "pixelated",
+              outline: "1px solid blue",
+              borderRadius: "50%",
+            },
+
+            elementRandomStyle: () => {
+              return {
+                transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
+              };
+            },
+          },
+        }}
+      />
     </div>
   );
 }
+
+/*
+
+Since the element gets pushed from one corner, let say the pos of it is [100, 100], so it's coordinates for each conder is,
+
+element 1:
+top-left = [100, 100]
+top-right = [100, 175]
+bottom-left = [175, 100]
+bottom-right = [175, 175]
+
+combined: [100, 175, 100, 175]
+
+
+
+element 2:
+top-left = [150, 120]
+top-right = [150, 195]
+bottom-left = [225, 120]
+bottom-right = [225, 195]
+
+combined: [150, 120, 195, 225]
+
+element 3:
+top-left = [300, 400]
+top-right = [300, 475]
+bottom-left = [375, 400]
+bottom-right = [375, 475]
+
+
+how to determine which elements are overlapping?
+
+
+try 2:
+as I'm already storing the positions of the element, whenever I'm going to add a new element, I can generate a random position
+
+*/
