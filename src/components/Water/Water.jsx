@@ -28,6 +28,19 @@ export default function Water({ mode }) {
     <div className={styles.water}>
       <Layer
         level={1}
+        duplicateLayer={true}
+        layerStyles={{
+          pointerEvents: "none",
+          zIndex: 500,
+        }}
+        duplicatedLayerStyles={{
+          zIndex: 380, // below water(level 2) shadow level
+          position: "absolute",
+          top: "8px",
+          left: "-5px",
+          pointerEvents: "none",
+          filter: "brightness(0) blur(3px)",
+        }}
         elements={{
           decors: {
             count: 8,
@@ -41,6 +54,7 @@ export default function Water({ mode }) {
               cursor: "pointer",
               position: "absolute",
               imageRendering: "pixelated",
+              // filter: "drop-shadow(rgba(0, 0, 0, 0.5) -7px 8px 3px)",
             },
 
             elementRandomStyle: () => {
@@ -50,31 +64,41 @@ export default function Water({ mode }) {
             },
           },
         }}
-        layerStyles={{
-          pointerEvents: "none",
-        }}
       />
 
       <Layer
         level={2}
+        duplicateLayer={true}
         layerStyles={{
-          backgroundImage: `url("${getAssetURL({ name: "waves" })}")`,
-          backgroundColor: "#26acdc26",
+          backgroundImage: `url(${getAssetURL({ name: "waves" })})`,
+          backgroundColor: "rgba(38, 172, 220, 0.65)",
           backgroundSize: "auto 100px",
           backgroundRepeat: "repeat",
           opacity: 0.7,
           imageRendering: "pixelated",
           position: "absolute",
-          zIndex: 4,
           pointerEvents: "none",
+
+          zIndex: 400,
+        }}
+        duplicatedLayerStyles={{
+          backgroundImage: `url(${getAssetURL({ name: "waves" })})`,
+
+          backgroundSize: "auto 130px",
+          backgroundRepeat: "repeat",
+          opacity: 0.5,
+          imageRendering: "pixelated",
+          position: "absolute",
+          top: "5px",
+          pointerEvents: "none",
+          filter: "brightness(0) blur(3px)",
+          zIndex: 390,
         }}
       />
 
       <Layer
         level={3}
-        layerStyles={{
-          backgroundColor: "#26acdccc",
-        }}
+        layerStyles={{ zIndex: 300 }}
         elements={{
           fishies: {
             count: 50,
@@ -82,6 +106,7 @@ export default function Water({ mode }) {
             randomOrder: false,
             offsetX: 75,
             offsetY: 75,
+
             elementStyle: {
               height: "75px",
               width: "75px",
@@ -95,6 +120,22 @@ export default function Water({ mode }) {
                 rotate: `${getRandomNum({ min: 0, max: 360 })}deg`,
               };
             },
+
+            elementMouseEnterStyle: {
+              filter: `drop-shadow(2px 0 0 rgb(0, 255, 30))
+    drop-shadow(-2px 0 0 rgb(0, 255, 30)) drop-shadow(0 2px 0 rgb(0, 255, 30))
+    drop-shadow(0 -2px 0 rgb(0, 255, 30))`,
+            },
+
+            elementMouseLeaveStyle: {
+              filter: `none`,
+            },
+
+            elementClickStyle: {
+              filter: `drop-shadow(2px 0 0 rgb(255, 54, 50))
+    drop-shadow(-2px 0 0 rgb(255, 54, 50)) drop-shadow(0 2px 0 rgb(255, 54, 50))
+    drop-shadow(0 -2px 0 rgb(255, 54, 50))`,
+            },
           },
         }}
       />
@@ -102,25 +143,52 @@ export default function Water({ mode }) {
       <Layer
         level={4}
         layerStyles={{
+          backgroundImage: `url(${getAssetURL({ name: "sands" })})`,
           backgroundColor: "#d3b9a2",
+          backgroundSize: "auto 50px",
+          backgroundRepeat: "repeat",
+          opacity: 1,
+          imageRendering: "pixelated",
+          zIndex: 200,
         }}
         elements={{
-          // rocks: {
-          //   count: 15,
-          //   adjustCountBasedOnViewPortSize: true,
-          //   randomOrder: false,
-          //   offsetX: 75,
-          //   offsetY: 75,
-          //   elementStyle: {
-          //     height: "75px",
-          //     width: "75px",
-          //     cursor: "pointer",
-          //     position: "absolute",
-          //     imageRendering: "pixelated",
-          //     outline: "1px solid red",
-          //   },
-          // },
-          // trees: {
+          rocks: {
+            count: 16,
+            adjustCountBasedOnViewPortSize: true,
+            randomOrder: false,
+            offsetX: 75,
+            offsetY: 75,
+            elementStyle: {
+              height: "75px",
+              width: "75px",
+              position: "absolute",
+              imageRendering: "pixelated",
+              pointerEvents: "none",
+            },
+          },
+          trees: {
+            count: 120,
+            adjustCountBasedOnViewPortSize: true,
+            randomOrder: false,
+            offsetX: 75,
+            offsetY: 75,
+            duplicateElement: true,
+            elementStyle: {
+              height: "75px",
+              width: "75px",
+              cursor: "pointer",
+              position: "absolute",
+              imageRendering: "pixelated",
+              pointerEvents: "none",
+            },
+            duplicateElementStyle: {},
+            elementRandomStyle: () => {
+              return {
+                transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
+              };
+            },
+          },
+          // circles: {
           //   count: 120,
           //   adjustCountBasedOnViewPortSize: true,
           //   randomOrder: false,
@@ -133,35 +201,15 @@ export default function Water({ mode }) {
           //     position: "absolute",
           //     imageRendering: "pixelated",
           //     outline: "1px solid blue",
+          //     borderRadius: "50%",
           //   },
+
           //   elementRandomStyle: () => {
           //     return {
           //       transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
           //     };
           //   },
           // },
-          circles: {
-            count: 120,
-            adjustCountBasedOnViewPortSize: true,
-            randomOrder: false,
-            offsetX: 75,
-            offsetY: 75,
-            elementStyle: {
-              height: "75px",
-              width: "75px",
-              cursor: "pointer",
-              position: "absolute",
-              imageRendering: "pixelated",
-              outline: "1px solid blue",
-              borderRadius: "50%",
-            },
-
-            elementRandomStyle: () => {
-              return {
-                transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
-              };
-            },
-          },
         }}
       />
     </div>
