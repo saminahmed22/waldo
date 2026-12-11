@@ -1,7 +1,7 @@
 import styles from "./Layer.module.css";
 
 // Hooks
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, cloneElement } from "react";
 
 // Helpers
 import { getRandomNum } from "../../helpers/getRandomNum";
@@ -10,7 +10,13 @@ import getViewPortSize from "../../helpers/getViewPortSize";
 /*
 Element options: count, randomOrder, offsetX, offsetY, elementStyle
 */
-export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
+export default function Layer({
+  level = 1,
+  duplicateLayer = false,
+  elements = {},
+  layerStyles = {},
+  duplicatedLayerStyles = {},
+}) {
   // states
   const [viewPortSize, setViewPortSize] = useState(getViewPortSize());
   const [elementFamily, setElementFamily] = useState({});
@@ -56,15 +62,28 @@ export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
     return { x, y };
   };
 
+  // Event based Styles
+  const applyEventStyles = ({ event, styles }) => {
+    const element = event.target.closest("img");
+
+    if (!element) return;
+
+    Object.assign(element.style, styles);
+  };
+
   const getElement = ({
     key,
-
     index,
     assetURL,
     offsetX = 0,
     offsetY = 0,
     elementStyle,
     elementRandomStyle = () => {},
+    elementMouseEnterStyle,
+    elementMouseLeaveStyle,
+    elementMouseDownStyle,
+    elementMouseUpStyle,
+    elementClickStyle,
   }) => {
     const elementID = `${key}_${index}`;
     const { x: posX, y: posY } = getPositions({ offsetX, offsetY });
@@ -88,6 +107,22 @@ export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
 
           ...elementStyle,
         }}
+        draggable={false}
+        onMouseEnter={(e) => {
+          applyEventStyles({ event: e, styles: elementMouseEnterStyle });
+        }}
+        onMouseLeave={(e) => {
+          applyEventStyles({ event: e, styles: elementMouseLeaveStyle });
+        }}
+        onMouseDown={(e) => {
+          applyEventStyles({ event: e, styles: elementMouseDownStyle });
+        }}
+        onMouseUp={(e) => {
+          applyEventStyles({ event: e, styles: elementMouseUpStyle });
+        }}
+        onClick={(e) => {
+          applyEventStyles({ event: e, styles: elementClickStyle });
+        }}
       />
     );
   };
@@ -103,6 +138,11 @@ export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
       offsetY,
       elementStyle,
       elementRandomStyle,
+      elementMouseEnterStyle,
+      elementMouseLeaveStyle,
+      elementMouseDownStyle,
+      elementMouseUpStyle,
+      elementClickStyle,
     } = value;
 
     const filteredURLs = Object.keys(assetURLs).filter((address) =>
@@ -151,6 +191,11 @@ export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
         offsetY,
         elementStyle,
         elementRandomStyle,
+        elementMouseEnterStyle,
+        elementMouseLeaveStyle,
+        elementMouseDownStyle,
+        elementMouseUpStyle,
+        elementClickStyle,
       });
 
       groupArr.push(element);
@@ -172,13 +217,23 @@ export default function Layer({ level = 1, elements = {}, layerStyles = {} }) {
     return elementsArr;
   };
 
-  return (
-    <div
-      className={styles.layer}
-      style={{ zIndex: 100 - level * 2, ...layerStyles }}
-    >
+  const layer = (
+    <div className={styles.layer} style={{ ...layerStyles }}>
       {getElements()}
     </div>
+  );
+
+  return duplicateLayer ? (
+    <>
+      {layer}
+      {cloneElement(layer, {
+        style: {
+          ...duplicatedLayerStyles,
+        },
+      })}
+    </>
+  ) : (
+    layer
   );
 }
 
