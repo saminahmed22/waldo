@@ -36,10 +36,11 @@ export default function Water({ mode }) {
         duplicatedLayerStyles={{
           zIndex: 380, // below water(level 2) shadow level
           position: "absolute",
-          top: "8px",
-          left: "-5px",
+          top: "60px",
+          left: "-14px",
           pointerEvents: "none",
           filter: "brightness(0) blur(3px)",
+          opacity: 0.5,
         }}
         elements={{
           decors: {
@@ -99,6 +100,16 @@ export default function Water({ mode }) {
       <Layer
         level={3}
         layerStyles={{ zIndex: 300 }}
+        duplicatedLayerStyles={{
+          zIndex: 270, // below water(level 2) shadow level
+          position: "absolute",
+          top: "25px",
+          left: "-6px",
+          pointerEvents: "none",
+          filter: "brightness(0) blur(3px)",
+          opacity: 0.5,
+        }}
+        duplicateLayer={true}
         elements={{
           fishies: {
             count: 50,
@@ -116,9 +127,13 @@ export default function Water({ mode }) {
             },
 
             elementRandomStyle: () => {
-              return {
+              const randomStylesForOriginal = {
                 rotate: `${getRandomNum({ min: 0, max: 360 })}deg`,
               };
+
+              const randomStylesForDuplicate = {};
+
+              return { randomStylesForOriginal, randomStylesForDuplicate };
             },
 
             elementMouseEnterStyle: {
@@ -153,7 +168,7 @@ export default function Water({ mode }) {
         }}
         elements={{
           rocks: {
-            count: 16,
+            count: 7,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: false,
             offsetX: 75,
@@ -164,12 +179,13 @@ export default function Water({ mode }) {
               position: "absolute",
               imageRendering: "pixelated",
               pointerEvents: "none",
+              filter: "drop-shadow(rgba(0, 0, 0, .5) -2px 10px 3px)",
             },
           },
           trees: {
-            count: 120,
+            count: 50,
             adjustCountBasedOnViewPortSize: true,
-            randomOrder: false,
+            randomOrder: true,
             offsetX: 75,
             offsetY: 75,
             duplicateElement: true,
@@ -181,11 +197,31 @@ export default function Water({ mode }) {
               imageRendering: "pixelated",
               pointerEvents: "none",
             },
-            duplicateElementStyle: {},
+            duplicateElementStyle: {
+              height: "75px",
+              width: "75px",
+              cursor: "pointer",
+              position: "absolute",
+              imageRendering: "pixelated",
+              pointerEvents: "none",
+              transform: "scaleY(-1)",
+              rotate: "16deg",
+              filter: "brightness(0)",
+              opacity: 0.3,
+            },
             elementRandomStyle: () => {
-              return {
-                transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
+              const scaleXValue = getRandomNum({ max: 1 }) === 1 ? 1 : -1;
+
+              const randomStylesForOriginal = {
+                transform: `scaleX(${scaleXValue})`,
               };
+
+              // -1 as it get replaced by the new scaleX
+              const randomStylesForDuplicate = {
+                transform: `scale(${scaleXValue === 1 ? 1 : -1}, -1)`,
+              };
+
+              return { randomStylesForOriginal, randomStylesForDuplicate };
             },
           },
           // circles: {
