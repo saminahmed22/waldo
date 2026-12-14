@@ -45,7 +45,7 @@ export default function Water({ mode }) {
         }}
         elements={{
           decors: {
-            count: 8,
+            count: 12,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: true,
             offsetX: 75,
@@ -56,13 +56,16 @@ export default function Water({ mode }) {
               cursor: "pointer",
               position: "absolute",
               imageRendering: "pixelated",
-              // filter: "drop-shadow(rgba(0, 0, 0, 0.5) -7px 8px 3px)",
             },
 
             elementRandomStyle: () => {
-              return {
+              const randomStylesForOriginal = {
                 rotate: `${getRandomNum({ min: 0, max: 360 })}deg`,
               };
+
+              const randomStylesForDuplicate = {};
+
+              return { randomStylesForOriginal, randomStylesForDuplicate };
             },
           },
         }}
@@ -101,6 +104,7 @@ export default function Water({ mode }) {
       <Layer
         level={3}
         layerStyles={{ zIndex: 300 }}
+        duplicateLayer={true}
         duplicatedLayerStyles={{
           zIndex: 270, // below water(level 2) shadow level
           position: "absolute",
@@ -110,7 +114,6 @@ export default function Water({ mode }) {
           filter: "brightness(0) blur(3px)",
           opacity: 0.5,
         }}
-        duplicateLayer={true}
         elements={{
           fishies: {
             count: 50,
