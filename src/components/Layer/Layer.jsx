@@ -1,11 +1,12 @@
 import styles from "./Layer.module.css";
 
 // Hooks
-import { useState, useRef, useEffect, cloneElement } from "react";
+import { useState, useRef, useEffect, cloneElement, Fragment } from "react";
 
 // Helpers
 import { getRandomNum } from "../../helpers/getRandomNum";
 import getViewPortSize from "../../helpers/getViewPortSize";
+import getPoissionSamplings from "../../helpers/possion";
 
 /*
 Element options: count, randomOrder, offsetX, offsetY, elementStyle
@@ -19,47 +20,32 @@ export default function Layer({
 }) {
   // states
   const [viewPortSize, setViewPortSize] = useState(getViewPortSize());
-  const [elementFamily, setElementFamily] = useState({});
 
-  const caseOverlap = ({ aEnd, bStart }) => {
-    return bStart - aEnd < 0;
-  };
-
-  const checkIfOverlapping = ({ x, y }) => {
-    // Check if overlapping horizontally on the right side
-    // Element A
-    const aTopLeft = [100, 100];
-    const aTopRight = [175, 100];
-    const aBottomLeft = [100, 175];
-    const aBottomRight = [175, 175];
-
-    // Element B
-    const bTopLeft = [50, 50];
-    const bTopRight = [125, 100];
-    const bBottomLeft = [100, 125];
-    const bBottomRight = [125, 125];
-
-    const verdict = caseOverlap({ aEnd: 10, bStart: 5 });
-    if (!verdict) {
-      caseOverlap({ aEnd: 5, bStart: 10 });
-    }
-
-    console.log(verdict);
-
-    return false;
-  };
+  const uniquePositions = getPoissionSamplings({
+    height: viewPortSize.top - 75,
+    width: viewPortSize.left - 75,
+    radius: 60,
+  });
 
   const getPositions = ({ offsetX, offsetY }) => {
-    let isOverlapping, x, y;
+    const randomIndex = getRandomNum({
+      min: 0,
+      max: uniquePositions.length - 1,
+    });
 
-    do {
-      x = getRandomNum({ min: 0, max: viewPortSize.left - offsetX });
-      y = getRandomNum({ min: 0, max: viewPortSize.top - offsetY });
+    let samplePos = undefined;
 
-      isOverlapping = checkIfOverlapping({ x, y });
-    } while (isOverlapping);
+    while (!samplePos) {
+      samplePos = uniquePositions[randomIndex];
+    }
 
-    return { x, y };
+    let [posX, posY] = uniquePositions.splice(randomIndex, 1)[0];
+
+    // Center the position of the element based on the size
+    posX = posX;
+    posY = posY;
+
+    return { posX, posY };
   };
 
   // Event based Styles
@@ -77,35 +63,43 @@ export default function Layer({
     assetURL,
     offsetX = 0,
     offsetY = 0,
+    duplicateElement,
     elementStyle,
-    elementRandomStyle = () => {},
+    duplicateElementStyle,
+    elementRandomStyle = () => {
+      const randomStylesForOriginal = {};
+      const randomStylesForDuplicate = {};
+
+      return { randomStylesForOriginal, randomStylesForDuplicate };
+    },
     elementMouseEnterStyle,
     elementMouseLeaveStyle,
     elementMouseDownStyle,
     elementMouseUpStyle,
     elementClickStyle,
   }) => {
+    if (!uniquePositions.length) return;
+
     const elementID = `${key}_${index}`;
-    const { x: posX, y: posY } = getPositions({ offsetX, offsetY });
 
-    setElementFamily((prev) => ({
-      ...prev,
-      [elementID]: [posX, posY],
-    }));
+    const { posX, posY } = getPositions({ offsetX, offsetY });
 
-    return (
+    const { randomStylesForOriginal, randomStylesForDuplicate } =
+      elementRandomStyle();
+
+    const element = (
       <img
         key={elementID}
         src={assetURL}
         alt={`A ${key.slice(0, -1)}`} // Asset names are saved in plural forms, e.g., "rocks" -> "rock"
         className={styles.decor}
         style={{
-          top: `${posY}px`,
           left: `${posX}px`,
-
-          ...elementRandomStyle(),
+          top: `${posY}px`,
 
           ...elementStyle,
+
+          ...randomStylesForOriginal,
         }}
         draggable={false}
         onMouseEnter={(e) => {
@@ -125,6 +119,25 @@ export default function Layer({
         }}
       />
     );
+
+    return duplicateElement ? (
+      <Fragment key={`Fragment_${elementID}`}>
+        {element}
+        {cloneElement(element, {
+          style: {
+            top: `${posY + 65}px`,
+            left: `${posX - 10}px`,
+
+            ...duplicateElementStyle,
+
+            ...randomStylesForDuplicate,
+          },
+          key: `${elementID}_duplicate`,
+        })}
+      </Fragment>
+    ) : (
+      element
+    );
   };
 
   const getElementsGroup = ({ key, value, assetURLs }) => {
@@ -136,7 +149,9 @@ export default function Layer({
       randomOrder,
       offsetX,
       offsetY,
+      duplicateElement,
       elementStyle,
+      duplicateElementStyle,
       elementRandomStyle,
       elementMouseEnterStyle,
       elementMouseLeaveStyle,
@@ -162,8 +177,10 @@ export default function Layer({
     for (let index = 0; index < count; index++) {
       let targetAsset;
 
+      if (!uniquePositions.length) break;
+
       if (randomOrder) {
-        targetAsset = getRandomNum({ min: 1, max: maxAssetCount });
+        targetAsset = getRandomNum({ min: 0, max: maxAssetCount - 1 });
       } else {
         targetAsset = index < maxAssetCount - 1 ? index : index % maxAssetCount;
       }
@@ -189,7 +206,9 @@ export default function Layer({
         assetURL,
         offsetX,
         offsetY,
+        duplicateElement,
         elementStyle,
+        duplicateElementStyle,
         elementRandomStyle,
         elementMouseEnterStyle,
         elementMouseLeaveStyle,
@@ -218,7 +237,11 @@ export default function Layer({
   };
 
   const layer = (
-    <div className={styles.layer} style={{ ...layerStyles }}>
+    <div
+      key={`layer_${level}`}
+      className={styles.layer}
+      style={{ ...layerStyles }}
+    >
       {getElements()}
     </div>
   );
@@ -230,6 +253,7 @@ export default function Layer({
         style: {
           ...duplicatedLayerStyles,
         },
+        key: `layer_${level}_duplicate`,
       })}
     </>
   ) : (
