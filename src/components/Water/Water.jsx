@@ -2,6 +2,7 @@ import styles from "./Water.module.css";
 
 // Components
 import Layer from "../Layer/Layer";
+
 // Helpers
 import { getRandomNum } from "../../helpers/getRandomNum";
 
@@ -46,7 +47,7 @@ export default function Water({ mode }) {
           decors: {
             count: 8,
             adjustCountBasedOnViewPortSize: true,
-            randomOrder: false,
+            randomOrder: true,
             offsetX: 75,
             offsetY: 75,
             elementStyle: {
@@ -119,8 +120,8 @@ export default function Water({ mode }) {
             offsetY: 75,
 
             elementStyle: {
-              height: "75px",
-              width: "75px",
+              height: "60px",
+              width: "60px",
               cursor: "pointer",
               position: "absolute",
               imageRendering: "pixelated",
@@ -168,9 +169,9 @@ export default function Water({ mode }) {
         }}
         elements={{
           rocks: {
-            count: 7,
+            count: 16,
             adjustCountBasedOnViewPortSize: true,
-            randomOrder: false,
+            randomOrder: true,
             offsetX: 75,
             offsetY: 75,
             elementStyle: {
@@ -183,7 +184,7 @@ export default function Water({ mode }) {
             },
           },
           trees: {
-            count: 50,
+            count: 120,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: true,
             offsetX: 75,
@@ -224,28 +225,6 @@ export default function Water({ mode }) {
               return { randomStylesForOriginal, randomStylesForDuplicate };
             },
           },
-          // circles: {
-          //   count: 120,
-          //   adjustCountBasedOnViewPortSize: true,
-          //   randomOrder: false,
-          //   offsetX: 75,
-          //   offsetY: 75,
-          //   elementStyle: {
-          //     height: "75px",
-          //     width: "75px",
-          //     cursor: "pointer",
-          //     position: "absolute",
-          //     imageRendering: "pixelated",
-          //     outline: "1px solid blue",
-          //     borderRadius: "50%",
-          //   },
-
-          //   elementRandomStyle: () => {
-          //     return {
-          //       transform: `scaleX(${getRandomNum({ max: 1 }) === 1 ? 1 : -1})`,
-          //     };
-          //   },
-          // },
         }}
       />
     </div>
