@@ -83,7 +83,6 @@ export default function Water({ mode }) {
           imageRendering: "pixelated",
           position: "absolute",
           pointerEvents: "none",
-
           zIndex: 400,
         }}
         duplicatedLayerStyles={{
@@ -96,7 +95,6 @@ export default function Water({ mode }) {
           position: "absolute",
           top: "5px",
           pointerEvents: "none",
-          filter: "brightness(0) blur(3px)",
           zIndex: 390,
         }}
       />
@@ -116,11 +114,12 @@ export default function Water({ mode }) {
         }}
         elements={{
           fishies: {
-            count: 50,
+            count: 5,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: false,
             offsetX: 75,
             offsetY: 75,
+            animatable: true,
 
             elementStyle: {
               height: "60px",
