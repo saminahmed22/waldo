@@ -21,13 +21,58 @@ export default function Layer({
   // states
   const [viewPortSize, setViewPortSize] = useState(getViewPortSize());
 
+  // Refs
+  const elementFamily = useRef({});
+
+  // Effects
+  useEffect(() => {
+    const attachSwimAnimation = ({ targetElement }) => {
+      targetElement.animate(
+        [
+          {
+            offsetDistance: `0%`,
+            easing: "linear",
+          },
+
+          { easing: "linear" },
+
+          {
+            offsetDistance: `100%`,
+            easing: "linear",
+          },
+        ],
+        {
+          // sync options
+          duration: 50000,
+          iterations: Infinity,
+          fill: "forwards",
+        },
+      );
+    };
+
+    Object.entries(elements).forEach(([key, value]) => {
+      if (value.animatable) {
+        const elementClasses = elementFamily.current[key];
+
+        elementClasses.forEach((elementClass) => {
+          const targetElements = document.querySelectorAll(`.${elementClass}`);
+
+          console.log(targetElements);
+          targetElements.forEach((targetElement) => {
+            attachSwimAnimation({ targetElement });
+          });
+        });
+      }
+    });
+  }, [elements]);
+
   const uniquePositions = getPoissionSamplings({
     height: viewPortSize.top - 75,
     width: viewPortSize.left - 75,
     radius: 60,
   });
 
-  const getPositions = ({ offsetX, offsetY }) => {
+  const getPositions = () => {
     const randomIndex = getRandomNum({
       min: 0,
       max: uniquePositions.length - 1,
@@ -40,10 +85,6 @@ export default function Layer({
     }
 
     let [posX, posY] = uniquePositions.splice(randomIndex, 1)[0];
-
-    // Center the position of the element based on the size
-    posX = posX;
-    posY = posY;
 
     return { posX, posY };
   };
@@ -61,6 +102,7 @@ export default function Layer({
     key,
     index,
     assetURL,
+    animatable,
     offsetX = 0,
     offsetY = 0,
     duplicateElement,
@@ -87,15 +129,30 @@ export default function Layer({
     const { randomStylesForOriginal, randomStylesForDuplicate } =
       elementRandomStyle();
 
+    elementFamily.current = {
+      ...elementFamily.current,
+      [key]: new Set([...(elementFamily.current[key] || []), elementID]),
+    };
+
     const element = (
       <img
         key={elementID}
         src={assetURL}
         alt={`A ${key.slice(0, -1)}`} // Asset names are saved in plural forms, e.g., "rocks" -> "rock"
-        className={styles.decor}
+        className={`${styles.decor} ${elementID}`}
         style={{
           left: `${posX}px`,
           top: `${posY}px`,
+
+          ...(animatable && {
+            offsetPath:
+              "path('M 334.017 208.315 C 400.496 263.834 492.89 308.588 513.636 402.652 C 528.609 470.538 481.684 523.395 426.126 555.251 C 400.646 569.862 282.717 535.623 250.643 521.739 C 239.556 516.939 212.627 504.752 215.646 488.39 C 227.59 423.669 547.908 422.223 574.197 421.011 C 605.765 419.556 777.092 420.553 756.309 349.372 C 729.245 256.676 534.126 164.346 455.395 132.007 C 404.477 111.092 145.945 19.643 98.632 58.691 C 58.25 92.018 38.25 269.152 42.868 319.429 C 47.482 369.663 68.268 404.653 120.228 373.335 C 223.898 310.849 250.648 137.808 330.489 47.858 C 392.526 -22.034 455.346 88.965 489.05 130.586 C 552.374 208.786 711.889 402.529 705.051 512.477 C 700.084 592.329 564.494 578.126 511.861 572.474 C 429.607 563.643 288.231 528.264 250.175 444.47 C 236.874 415.181 244.703 395.402 245.53 364.997 C 247.447 294.488 220.665 227.793 216.084 158.692 C 210.12 68.738 320.822 197.296 334.017 208.315 Z')",
+
+            left: `50%`,
+            top: `10%`,
+          }),
+
+          offsetRotate: "auto",
 
           ...elementStyle,
 
@@ -149,6 +206,7 @@ export default function Layer({
       randomOrder,
       offsetX,
       offsetY,
+      animatable,
       duplicateElement,
       elementStyle,
       duplicateElementStyle,
@@ -206,6 +264,7 @@ export default function Layer({
         assetURL,
         offsetX,
         offsetY,
+        animatable,
         duplicateElement,
         elementStyle,
         duplicateElementStyle,
