@@ -441,8 +441,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const name = rayCastBox.getTargetEdgeTitle({
         dx: 1,
         dy: 0,
-        stepsOnXaxis: 500,
-        stepsOnYaxis: 250,
+        targetLeft: 500,
+        targetTop: 250,
       });
 
       expect(name).equals("right");
@@ -452,8 +452,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const name = rayCastBox.getTargetEdgeTitle({
         dx: -1,
         dy: 0,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 250,
+        targetLeft: 0,
+        targetTop: 250,
       });
 
       expect(name).equals("left");
@@ -463,8 +463,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const name = rayCastBox.getTargetEdgeTitle({
         dx: 0,
         dy: 1,
-        stepsOnXaxis: 250,
-        stepsOnYaxis: 500,
+        targetLeft: 250,
+        targetTop: 500,
       });
 
       expect(name).equals("bottom");
@@ -474,8 +474,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const name = rayCastBox.getTargetEdgeTitle({
         dx: 0,
         dy: -1,
-        stepsOnXaxis: 250,
-        stepsOnYaxis: 0,
+        targetLeft: 250,
+        targetTop: 0,
       });
 
       expect(name).equals("top");
@@ -488,8 +488,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: 0.8,
           dy: 0.6,
-          stepsOnXaxis: 500,
-          stepsOnYaxis: 437.5,
+          targetLeft: 500,
+          targetTop: 437.5,
         });
 
         expect(name).equals("right");
@@ -499,8 +499,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: 0.6,
           dy: 0.8,
-          stepsOnXaxis: 437.5,
-          stepsOnYaxis: 500,
+          targetLeft: 437.5,
+          targetTop: 500,
         });
 
         expect(name).equals("bottom");
@@ -510,8 +510,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: -0.8,
           dy: -0.6,
-          stepsOnXaxis: 0,
-          stepsOnYaxis: 62.5,
+          targetLeft: 0,
+          targetTop: 62.5,
         });
 
         expect(name).equals("left");
@@ -521,8 +521,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: -0.6,
           dy: -0.8,
-          stepsOnXaxis: 62.5,
-          stepsOnYaxis: 0,
+          targetLeft: 62.5,
+          targetTop: 0,
         });
 
         expect(name).equals("top");
@@ -534,8 +534,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: Math.SQRT1_2,
           dy: Math.SQRT1_2,
-          stepsOnXaxis: 500,
-          stepsOnYaxis: 500,
+          targetLeft: 500,
+          targetTop: 500,
         });
 
         expect(name).equals("right bottom");
@@ -545,8 +545,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: -Math.SQRT1_2,
           dy: Math.SQRT1_2,
-          stepsOnXaxis: 0,
-          stepsOnYaxis: 500,
+          targetLeft: 0,
+          targetTop: 500,
         });
 
         expect(name).equals("left bottom");
@@ -556,8 +556,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: -Math.SQRT1_2,
           dy: -Math.SQRT1_2,
-          stepsOnXaxis: 0,
-          stepsOnYaxis: 0,
+          targetLeft: 0,
+          targetTop: 0,
         });
 
         expect(name).equals("left top");
@@ -567,8 +567,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: Math.SQRT1_2,
           dy: -Math.SQRT1_2,
-          stepsOnXaxis: 500,
-          stepsOnYaxis: 0,
+          targetLeft: 500,
+          targetTop: 0,
         });
 
         expect(name).equals("right top");
@@ -578,8 +578,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: Math.SQRT1_2,
           dy: Math.SQRT1_2,
-          stepsOnXaxis: 499.99999999999994,
-          stepsOnYaxis: 500,
+          targetLeft: 499.99999999999994,
+          targetTop: 500,
         });
 
         expect(name).equals("right bottom");
@@ -591,8 +591,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: 1,
           dy: 0,
-          stepsOnXaxis: 500,
-          stepsOnYaxis: 0,
+          targetLeft: 500,
+          targetTop: 0,
         });
 
         expect(name).equals("right");
@@ -602,8 +602,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: 0,
           dy: 1,
-          stepsOnXaxis: 500,
-          stepsOnYaxis: 500,
+          targetLeft: 500,
+          targetTop: 500,
         });
 
         expect(name).equals("bottom");
@@ -613,8 +613,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: -1,
           dy: 0,
-          stepsOnXaxis: 0,
-          stepsOnYaxis: 500,
+          targetLeft: 0,
+          targetTop: 500,
         });
 
         expect(name).equals("left");
@@ -624,8 +624,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         const name = rayCastBox.getTargetEdgeTitle({
           dx: 0,
           dy: -1,
-          stepsOnXaxis: 0,
-          stepsOnYaxis: 0,
+          targetLeft: 0,
+          targetTop: 0,
         });
 
         expect(name).equals("top");
@@ -638,20 +638,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: 0.8,
         dy: -0.6,
-        stepsOnXaxis: 1920,
-        stepsOnYaxis: 0,
+        targetLeft: 1920,
+        targetTop: 0,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: 0.8,
         dy: -0.6,
-        stepsOnXaxis: 1080,
-        stepsOnYaxis: 0,
+        targetLeft: 1080,
+        targetTop: 0,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: 0.8,
         dy: -0.6,
-        stepsOnXaxis: 500,
-        stepsOnYaxis: 0,
+        targetLeft: 500,
+        targetTop: 0,
       });
 
       expect(hd).equals("right top");
@@ -663,20 +663,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: 0.8,
         dy: 0.6,
-        stepsOnXaxis: 1920,
-        stepsOnYaxis: 1080,
+        targetLeft: 1920,
+        targetTop: 1080,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: 0.8,
         dy: 0.6,
-        stepsOnXaxis: 1080,
-        stepsOnYaxis: 2400,
+        targetLeft: 1080,
+        targetTop: 2400,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: 0.8,
         dy: 0.6,
-        stepsOnXaxis: 500,
-        stepsOnYaxis: 500,
+        targetLeft: 500,
+        targetTop: 500,
       });
 
       expect(hd).equals("right bottom");
@@ -688,20 +688,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: -0.8,
         dy: -0.6,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 0,
+        targetLeft: 0,
+        targetTop: 0,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: -0.8,
         dy: -0.6,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 0,
+        targetLeft: 0,
+        targetTop: 0,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: -0.8,
         dy: -0.6,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 0,
+        targetLeft: 0,
+        targetTop: 0,
       });
 
       expect(hd).equals("left top");
@@ -713,20 +713,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: -0.8,
         dy: 0.6,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 1080,
+        targetLeft: 0,
+        targetTop: 1080,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: -0.8,
         dy: 0.6,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 2400,
+        targetLeft: 0,
+        targetTop: 2400,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: -0.8,
         dy: 0.6,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 500,
+        targetLeft: 0,
+        targetTop: 500,
       });
 
       expect(hd).equals("left bottom");
@@ -738,20 +738,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: -0.6,
         dy: 0.8,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 1080,
+        targetLeft: 0,
+        targetTop: 1080,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: -0.6,
         dy: 0.8,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 2400,
+        targetLeft: 0,
+        targetTop: 2400,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: -0.6,
         dy: 0.8,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 500,
+        targetLeft: 0,
+        targetTop: 500,
       });
 
       expect(hd).equals("left bottom");
@@ -763,20 +763,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: 0.6,
         dy: 0.8,
-        stepsOnXaxis: 1920,
-        stepsOnYaxis: 1080,
+        targetLeft: 1920,
+        targetTop: 1080,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: 0.6,
         dy: 0.8,
-        stepsOnXaxis: 1080,
-        stepsOnYaxis: 2400,
+        targetLeft: 1080,
+        targetTop: 2400,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: 0.6,
         dy: 0.8,
-        stepsOnXaxis: 500,
-        stepsOnYaxis: 500,
+        targetLeft: 500,
+        targetTop: 500,
       });
 
       expect(hd).equals("right bottom");
@@ -788,20 +788,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: -0.6,
         dy: -0.8,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 0,
+        targetLeft: 0,
+        targetTop: 0,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: -0.6,
         dy: -0.8,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 0,
+        targetLeft: 0,
+        targetTop: 0,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: -0.6,
         dy: -0.8,
-        stepsOnXaxis: 0,
-        stepsOnYaxis: 0,
+        targetLeft: 0,
+        targetTop: 0,
       });
 
       expect(hd).equals("left top");
@@ -813,20 +813,20 @@ describe("rayCast.getTargetEdgeTitle", () => {
       const hd = rayCastHD.getTargetEdgeTitle({
         dx: 0.6,
         dy: -0.8,
-        stepsOnXaxis: 1920,
-        stepsOnYaxis: 0,
+        targetLeft: 1920,
+        targetTop: 0,
       });
       const tall = rayCastPotreyed.getTargetEdgeTitle({
         dx: 0.6,
         dy: -0.8,
-        stepsOnXaxis: 1080,
-        stepsOnYaxis: 0,
+        targetLeft: 1080,
+        targetTop: 0,
       });
       const box = rayCastBox.getTargetEdgeTitle({
         dx: 0.6,
         dy: -0.8,
-        stepsOnXaxis: 500,
-        stepsOnYaxis: 0,
+        targetLeft: 500,
+        targetTop: 0,
       });
 
       expect(hd).equals("right top");
@@ -841,8 +841,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         expect(() => {
           rayCastBox.getTargetEdgeTitle({
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -852,8 +852,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: "0.8",
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -863,8 +863,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: NaN,
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -874,8 +874,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: Infinity,
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -886,8 +886,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
         expect(() => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -897,8 +897,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: "0.6",
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -908,8 +908,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: NaN,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -919,21 +919,31 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: Infinity,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: 300,
+            targetLeft: 500,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
     });
 
-    describe("stepsOnXaxis", () => {
+    describe("targetLeft", () => {
+      it("should throw a TypeError when it is missing", () => {
+        expect(() => {
+          rayCastBox.getTargetEdgeTitle({
+            dx: 0.8,
+            dy: 0.6,
+            targetTop: 300,
+          });
+        }).toThrow(TypeError);
+      });
+
       it("should throw a TypeError for a string", () => {
         expect(() => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: 0.6,
-            stepsOnXaxis: "500",
-            stepsOnYaxis: 300,
+            targetLeft: "500",
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -943,8 +953,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: 0.6,
-            stepsOnXaxis: NaN,
-            stepsOnYaxis: 300,
+            targetLeft: NaN,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
@@ -954,21 +964,31 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: 0.6,
-            stepsOnXaxis: Infinity,
-            stepsOnYaxis: 300,
+            targetLeft: Infinity,
+            targetTop: 300,
           });
         }).toThrow(TypeError);
       });
     });
 
-    describe("stepsOnYaxis", () => {
+    describe("targetTop", () => {
+      it("should throw a TypeError when it is missing", () => {
+        expect(() => {
+          rayCastBox.getTargetEdgeTitle({
+            dx: 0.8,
+            dy: 0.6,
+            targetLeft: 500,
+          });
+        }).toThrow(TypeError);
+      });
+
       it("should throw a TypeError for a string", () => {
         expect(() => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: "300",
+            targetLeft: 500,
+            targetTop: "300",
           });
         }).toThrow(TypeError);
       });
@@ -978,8 +998,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: NaN,
+            targetLeft: 500,
+            targetTop: NaN,
           });
         }).toThrow(TypeError);
       });
@@ -989,8 +1009,8 @@ describe("rayCast.getTargetEdgeTitle", () => {
           rayCastBox.getTargetEdgeTitle({
             dx: 0.8,
             dy: 0.6,
-            stepsOnXaxis: 500,
-            stepsOnYaxis: Infinity,
+            targetLeft: 500,
+            targetTop: Infinity,
           });
         }).toThrow(TypeError);
       });

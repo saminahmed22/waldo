@@ -177,10 +177,10 @@ export class RayCast {
     return steps;
   }
 
-  getTargetEdgeTitle({ dx, dy, stepsOnXaxis = 0, stepsOnYaxis = 0 }) {
+  getTargetEdgeTitle({ dx, dy, targetLeft, targetTop }) {
     let [isViolating, message] = this.getViolatorMessage({
       request: "number",
-      values: [dx, dy, stepsOnXaxis, stepsOnYaxis],
+      values: [dx, dy, targetLeft, targetTop],
     });
     if (isViolating) throw new TypeError(message);
 
@@ -194,17 +194,17 @@ export class RayCast {
     // Handling corners
     if (
       // top left
-      (Math.round(stepsOnXaxis) === this.left &&
-        Math.round(stepsOnYaxis) === this.top) ||
+      (Math.round(targetLeft) === this.left &&
+        Math.round(targetTop) === this.top) ||
       // top right
-      (Math.round(stepsOnXaxis) === this.right &&
-        Math.round(stepsOnYaxis) === this.top) ||
+      (Math.round(targetLeft) === this.right &&
+        Math.round(targetTop) === this.top) ||
       // bottom left
-      (Math.round(stepsOnXaxis) === this.left &&
-        Math.round(stepsOnYaxis) === this.bottom) ||
+      (Math.round(targetLeft) === this.left &&
+        Math.round(targetTop) === this.bottom) ||
       // bottom right
-      (Math.round(stepsOnXaxis) === this.right &&
-        Math.round(stepsOnYaxis) === this.bottom)
+      (Math.round(targetLeft) === this.right &&
+        Math.round(targetTop) === this.bottom)
     ) {
       const titleArr = [];
 
@@ -215,9 +215,9 @@ export class RayCast {
     }
 
     // Handling dual movement
-    if (stepsOnXaxis === this.left || stepsOnXaxis === this.right) {
+    if (targetLeft === this.left || targetLeft === this.right) {
       return dx < 0 ? "left" : "right";
-    } else if (stepsOnYaxis === this.top || stepsOnYaxis === this.bottom) {
+    } else if (targetTop === this.top || targetTop === this.bottom) {
       return dy < 0 ? "top" : "bottom";
     }
   }
@@ -301,8 +301,8 @@ export class RayCast {
     const targetEdgeTitle = this.getTargetEdgeTitle({
       dx,
       dy,
-      stepsOnXaxis: targetPos.targetLeft,
-      stepsOnYaxis: targetPos.targetTop,
+      targetLeft: targetPos.targetLeft,
+      targetTop: targetPos.targetTop,
     });
 
     return {
