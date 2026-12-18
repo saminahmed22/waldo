@@ -1,7 +1,7 @@
-import { Generator } from "../pathGenerator";
+import { PathGenerator } from "../pathGenerator";
 
 describe("Favourable angle generate", () => {
-  const generator = new Generator({
+  const generator = new PathGenerator({
     height: 500,
     width: 500,
     padding: 0,
@@ -62,7 +62,7 @@ describe("Favourable angle generate", () => {
   });
 
   it("should return [0, 230] as range with 360 as favourable angle value", () => {
-    const innerGenerator = new Generator({
+    const innerGenerator = new PathGenerator({
       height: 500,
       width: 500,
       padding: 0,
@@ -78,7 +78,7 @@ describe("Favourable angle generate", () => {
   });
 
   it("should return [50, 50] as range with 0 as favourable angle value", () => {
-    const innerGenerator = new Generator({
+    const innerGenerator = new PathGenerator({
       height: 500,
       width: 500,
       padding: 0,
@@ -95,7 +95,7 @@ describe("Favourable angle generate", () => {
 });
 
 describe("Adjusting padding based on facing edge", () => {
-  const generator = new Generator({
+  const generator = new PathGenerator({
     height: 500,
     width: 500,
     padding: 20,
