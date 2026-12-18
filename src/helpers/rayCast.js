@@ -23,11 +23,23 @@ export class RayCast {
   name: string, value: as is, expected: type
   }
   */
-  getViolatorMessage({ request = "number" | "object", values = [], object }) {
+  getViolatorMessage({
+    request = "string" | "number" | "object",
+    values = [],
+    object,
+  }) {
     let isViolating = false;
     let message = "";
 
-    if (request === "number") {
+    if (request === "string") {
+      for (const value of values) {
+        isViolating = typeof value !== "string";
+
+        if (isViolating) break;
+      }
+
+      message = "Requires a string.";
+    } else if (request === "number") {
       for (const value of values) {
         isViolating =
           isNaN(value) || !isFinite(value) || typeof value !== "number";
