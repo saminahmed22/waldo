@@ -1,52 +1,24 @@
 import { getRandomNum } from "./getRandomNum.js";
 
-export class Generator {
+import { RayCast } from "./rayCast.js";
+
+export class PathGenerator extends RayCast {
   constructor({
     height = 400,
     width = 400,
     padding = 0,
     favourableAngleRange = 30,
   }) {
-    this.top = 0;
-    this.bottom = height;
-    this.left = 0;
-    this.right = width;
+    super({ height, width });
+
     this.padding = padding;
     this.favourableAngleRange = favourableAngleRange;
   }
 
-  /*
-  takes 3 property for each param object: {
-  name: string, value: as is, expected: type
-  }
-  */
-  getViotatorMessage({ params = [] }) {
-    let isViolating = false;
-    let message = "";
-
-    params.forEach((param, index) => {
-      if (typeof param.value !== param.expected) {
-        isViolating = true;
-
-        message += `\n${param.name} : expected ${param.expected} : got ${typeof param.value} -> ${param.value}`;
-      }
-    });
-
-    return { isViolating, message };
-  }
-
-  getTargetEdge() {}
-
-  getTargetDistance({ posX, posY, angle }) {
-    const targetEdge = { wall: "top" };
-    const targetDistance = { x: 0, y: 0 };
-
-    return { targetEdge, targetDistance };
-  }
-
   getFavourableAngleRange({ angle }) {
-    const { isViolating, message } = this.getViotatorMessage({
-      params: [{ name: "angle", value: angle, expected: "number" }],
+    const { isViolating, message } = this.getViolatorMessage({
+      request: "number",
+      values: [angle],
     });
     if (isViolating) throw new TypeError(message);
 
@@ -63,8 +35,9 @@ export class Generator {
   }
 
   getFavourableAngle({ angle }) {
-    const { isViolating, message } = this.getViotatorMessage({
-      params: [{ name: "angle", value: angle, expected: "number" }],
+    const { isViolating, message } = this.getViolatorMessage({
+      request: "number",
+      values: [angle],
     });
     if (isViolating) throw new TypeError(message);
 
@@ -82,12 +55,9 @@ export class Generator {
   }
 
   adjustForPadding({ wall, x, y }) {
-    const { isViolating, message } = this.getViotatorMessage({
-      params: [
-        { name: "wall", value: wall, expected: "string" },
-        { name: "x", value: x, expected: "number" },
-        { name: "y", value: y, expected: "number" },
-      ],
+    const { isViolating, message } = this.getViolatorMessage({
+      request: "number",
+      values: [wall, x, y],
     });
     if (isViolating) throw new TypeError(message);
 
@@ -109,82 +79,92 @@ export class Generator {
         paddedX = x - this.padding;
         paddedY = y;
         break;
+      case "left top":
+        paddedX = x + this.padding;
+        paddedY = y + this.padding;
+        break;
+      case "right top":
+        paddedX = x - this.padding;
+        paddedY = y + this.padding;
+        break;
+      case "left bottom":
+        paddedX = x + this.padding;
+        paddedY = y - this.padding;
+        break;
+      case "right bottom":
+        paddedX = x - this.padding;
+        paddedY = y - this.padding;
+        break;
     }
 
     return { paddedX, paddedY };
   }
 
   generate({ posX, posY, angle, steps }) {
-    const { isViolating, message } = this.getViotatorMessage({
-      params: [
-        { name: "posX", value: posX, expected: "number" },
-        { name: "posY", value: posY, expected: "number" },
-        { name: "angle", value: angle, expected: "number" },
-        { name: "steps", value: steps, expected: "number" },
-      ],
+    const { isViolating, message } = this.getViolatorMessage({
+      request: "number",
+      values: [posX, posY, angle, steps],
     });
     if (isViolating) throw new TypeError(message);
 
     let path = `M ${posX} ${posY} `;
 
-    let tX1,
-      tY1,
-      tX1p,
-      tY1p,
-      tX2,
-      tY2,
-      tE1,
-      tE2,
-      tD1,
-      tD2,
-      oR,
-      nR = undefined;
+    let targetXOne,
+      targetYOne,
+      targetXOnePadded,
+      targetYOnePadded,
+      targetXTwo,
+      targetYTwo,
+      oldAngle,
+      newAngle,
+      targetEdgeOne;
 
     for (let i = 0; i < steps; i++) {
       /*
        Assign angle as the value in the initial run and
-       get new favourable angles on the consquitive ones using nR
+       get new favourable angles on the consquitive ones using newAngle
       */
-      oR = i === 0 ? angle : nR;
+      oldAngle = i === 0 ? angle : newAngle;
 
       // Get the name of the facing edge and the distance from current position
       ({
-        targetEdge: tE1,
-        targetDistance: { x: tX1, y: tY1 },
-      } = this.getTargetDistance(
+        targetPos: { targetLeft: targetXOne, targetTop: targetYOne },
+
+        targetEdgeTitle: targetEdgeOne,
+      } = this.cast(
         i === 0
           ? {
-              posX: posX,
-              posY: posY,
-              angle: oR,
+              x: posX,
+              y: posY,
+              angle: oldAngle,
             }
           : {
-              posX: tX1,
-              posY: tY1,
-              angle: oR,
+              x: targetXOne,
+              y: targetYOne,
+              angle: oldAngle,
             },
       ));
 
       // Apply padding to the targetDistance for control
-      ({ paddedX: tX1p, paddedY: tY1p } = this.adjustForPadding({
-        wall: tE1.wall,
-        x: tX1,
-        y: tY1,
-      }));
+      ({ paddedX: targetXOnePadded, paddedY: targetYOnePadded } =
+        this.adjustForPadding({
+          wall: targetEdgeOne,
+          x: targetXOne,
+          y: targetYOne,
+        }));
 
       // Get a second target from the target 1,
-      nR = this.getFavourableAngle({
-        angle: oR,
+      newAngle = this.getFavourableAngle({
+        angle: oldAngle,
       });
 
       // Get the name of the facing edge and the distance from target 1
       ({
-        targetEdge: tE2,
-        targetDistance: { x: tX2, y: tY2 },
-      } = this.getTargetDistance({
-        tX1,
-        tY1,
-        nR,
+        targetPos: { targetLeft: targetXTwo, targetTop: targetYTwo },
+      } = this.cast({
+        x: targetXOne,
+        y: targetYOne,
+        angle: newAngle,
       }));
 
       /*
@@ -201,14 +181,14 @@ export class Generator {
         For the last run, set the initial position as [endPositionX, endPositionY] to create a closed shape
         */
 
-        curveCommand += `Q ${tX1p} ${tY1p} ${posX} ${posY} `;
+        curveCommand += `Q ${targetXOnePadded} ${targetYOnePadded} ${posX} ${posY} `;
       } else {
         /*
         target 1 with the padding adjusted is the control, while
         target 2 **without the padding adjusted is the [endPositionX, endPositionY] 
         */
 
-        curveCommand += `Q ${tX1p} ${tY1p} ${tX2} ${tY2} `;
+        curveCommand += `Q ${targetXOnePadded} ${targetYOnePadded} ${targetXTwo} ${targetYTwo} `;
       }
 
       path += curveCommand;
@@ -221,18 +201,18 @@ export class Generator {
   }
 }
 
-const generator = new Generator({
-  height: 400,
-  width: 400,
+const generator = new PathGenerator({
+  height: 500,
+  width: 500,
   padding: 0,
-  favourableAngleRange: 30,
+  favourableAngleRange: 20,
 });
 
 const generatedPath = generator.generate({
   posX: 250,
   posY: 250,
   angle: 50,
-  steps: 5,
+  steps: 2,
 });
 
 console.log(generatedPath);
@@ -260,42 +240,42 @@ variable path = ""
 
 2. Get required values(x, y, r): 
 
-    2.0. Assign initial angle to oR if initial run else nR
+    2.0. Assign initial angle to oldAngle if initial run else newAngle
 
     if initial run, 
     2.1. Use the initial values(props)
 
     else,
-    2.1. Use the previous run values where x = tX1, y = tY1, angle = oR
+    2.1. Use the previous run values where x = targetXOne, y = targetYOne, angle = oldAngle
         Since these values are used for control command,
-        tX1, tY1. And nR is the current direction the line is moving towards.
+        targetXOne, targetYOne. And newAngle is the current direction the line is moving towards.
     
 
-3. Based on the collected required values(tX1, tY1, oR),
-   get the target edge and distance from current position(tX1, tY1, tE1)
-    2.1. Based on tE1, add or subtract padding from tX1, tY1(tX1p, tY1p)
+3. Based on the collected required values(targetXOne, targetYOne, oldAngle),
+   get the target edge and distance from current position(targetXOne, targetYOne, targetEdgeOne)
+    2.1. Based on targetEdgeOne, add or subtract padding from targetXOne, targetYOne(targetXOnePadded, targetYOnePadded)
 
 4. Get a second target:
-    3.1. Get a random angle(nR):
-        3.1.1. The random angle must be a favourable angle from oR, 
+    3.1. Get a random angle(newAngle):
+        3.1.1. The random angle must be a favourable angle from oldAngle, 
         with in the range favourableAngleRange
 
-    3.2. Based on the new generated values(tX1, tY1, nR),
-    get the target edge and distance from current target(tX2, tY2, tE2)
+    3.2. Based on the new generated values(targetXOne, targetYOne, newAngle),
+    get the target edge and distance from current target(targetXTwo, targetYTwo, tE2)
         ** to generate new wall, 
         you must use previous values without adjusted padding
 
 5. Attach a quadratic curve command to the path,
     if final run,
-    Q [tX1p, tY1p] [posX, posY] to create a closing shaping
+    Q [targetXOnePadded, targetYOnePadded] [posX, posY] to create a closing shaping
     
     else,
-    Q [tX1p tY1p] [tX2, tY2]
+    Q [targetXOnePadded targetYOnePadded] [targetXTwo, targetYTwo]
     ** Use the padded values as control,
     so that the curve accounts for the padding
 
 
 6. loop 2-5 given steps times,
-    each consquitive runs gets [tX1, tY1] 
-    for x and y values and nR for angle
+    each consquitive runs gets [targetXOne, targetYOne] 
+    for x and y values and newAngle for angle
 */
