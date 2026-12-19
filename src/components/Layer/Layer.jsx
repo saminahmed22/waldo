@@ -14,6 +14,8 @@ Element options: count, randomOrder, offsetX, offsetY, elementStyle
 export default function Layer({
   level = 1,
   duplicateLayer = false,
+  layerAnimatable = false,
+  layerAnimatableStyles = [],
   elements = {},
   layerStyles = {},
   duplicatedLayerStyles = {},
@@ -25,6 +27,23 @@ export default function Layer({
   const elementFamily = useRef({});
 
   // Effects
+
+  // Layer specific animations
+  useEffect(() => {
+    if (!layerAnimatable) return;
+
+    const attachLayerAnimation = ({ layer }) => {
+      layer.animate(...layerAnimatableStyles);
+    };
+
+    const targetLayers = document.querySelectorAll(`.layer_${level}`);
+
+    targetLayers.forEach((layer) => {
+      attachLayerAnimation({ layer });
+    });
+  }, []);
+
+  // Element specific animations
   useEffect(() => {
     const attachSwimAnimation = ({ targetElement }) => {
       targetElement.animate(
@@ -298,7 +317,7 @@ export default function Layer({
   const layer = (
     <div
       key={`layer_${level}`}
-      className={styles.layer}
+      className={`${styles.layer} layer_${level}`}
       style={{ ...layerStyles }}
     >
       {getElements()}
