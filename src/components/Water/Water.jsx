@@ -38,7 +38,17 @@ export default function Water({ mode }) {
         layerAnimatableStyles={[
           [
             {
-              transform: `translate(-${getRandomNum({ min: 10, max: 25 })}px, -${getRandomNum({ min: 5, max: 10 })}px)`,
+              transform: `translate(-${getRandomNum({ min: 10, max: 20 })}px, -${getRandomNum({ min: 5, max: 10 })}px)`,
+              easing: "ease",
+            },
+
+            {
+              transform: `translate(${getRandomNum({ min: 5, max: 15 })}px, ${getRandomNum({ min: 5, max: 10 })}px)`,
+              easing: "ease",
+            },
+
+            {
+              transform: `translate(-${getRandomNum({ min: 10, max: 25 })}px, ${getRandomNum({ min: 0, max: 10 })}px)`,
               easing: "ease",
             },
 
@@ -46,7 +56,7 @@ export default function Water({ mode }) {
           ],
           {
             // sync options
-            duration: 10000,
+            duration: 45000,
             iterations: Infinity,
             fill: "forwards",
             direction: "alternate",
