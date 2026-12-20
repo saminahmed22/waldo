@@ -1,13 +1,14 @@
 import { getRandomNum } from "./getRandomNum.js";
+import getViolatorMessage from "./errorCheck.js";
 
 import { RayCast } from "./rayCast.js";
 
 export class PathGenerator extends RayCast {
   constructor({
-    height = 400,
-    width = 400,
+    height = 500,
+    width = 500,
     padding = 0,
-    favourableAngleRange = 30,
+    favourableAngleRange = 45,
   }) {
     super({ height, width });
 
@@ -15,49 +16,192 @@ export class PathGenerator extends RayCast {
     this.favourableAngleRange = favourableAngleRange;
   }
 
-  getFavourableAngleRange({ angle }) {
-    const { isViolating, message } = this.getViolatorMessage({
-      request: "number",
-      values: [angle],
+  /* 
+  For edges,
+
+Since this case is only true for edges, no other factors,
+And I have the edge name and value,
+Simply take the edge's opposite axis,
+Take the actual size of that axis's, the bigger one.
+For example,
+If the target edge is bottom, it's opposite aixs is x,
+Whos size is the width of the viewport.
+
+Now, divide the size in two, if the final position on the opposite axis is less than the divided value, it's left otherwise right.
+
+E.g.,
+
+Hitting the bottom edge,
+opposite axis is x,
+So take the viewport width, lets say 500,
+Half it, 250.
+
+Now thw final position turns out to be 233, 600,
+Take the x axis's value.
+Compare it with the halved value of the viewports width.
+
+233 < 250, so it's hitting the left side.
+
+Given the fact that, bottom covers the 180-0 deg range,
+It's left side covers 180-270deg.
+So pick a random number from that range, and return it.
+
+
+Another example,
+Hitting the left edge,
+opposite axis is y,
+So take the viewport height, lets say 600,
+Half it, 300.
+
+Now thw final position turns out to be 0, 350,
+Take the y axis's value.
+Compare it with the halved value of the viewports width.
+
+350 > 300, so it's hitting the right side.
+
+Given the fact that, bottom covers the 270-90 deg range,
+It's left right covers 0-90deg.
+So pick a random number from that range, and return it.
+
+
+
+
+
+1. Do nothing, return random:
+     1. Range is 0
+     2. Edge is corner, and angle is greater than or equal to 90
+     3. Not an corner but edge range equals to 180
+2. Pick a random side, return random.
+    1. Edge is a corner
+    2. Not an corner, but current angle is a quadrantal angle
+  */
+  getFavourableRange({ edge, angle, x, y }) {
+    let [isViolating, message] = getViolatorMessage({
+      request: "string",
+      values: [edge],
     });
     if (isViolating) throw new TypeError(message);
 
-    angle = Math.abs(angle);
-    angle = angle > 360 ? angle % 360 : angle;
+    const getFavourableRangeAccountedRanges = ({ ranges = [] }) => {
+      // Add to start
+      // Sub from end
 
-    let rangeStart = angle - this.favourableAngleRange / 2;
-    rangeStart = rangeStart < 0 ? 0 : rangeStart;
+      if (ranges.length < 1) {
+        const range = ranges[0];
+        //       top: [{ start: 0, end: 180 }], 50
+        const right = {
+          start: range.start, // 0
+          end: range.start + this.favourableAngleRange, // 50
+        };
+        const left = {
+          start: range.start - this.favourableAngleRange, // 130
+          end: range.start, // 180
+        };
 
-    let rangeEnd = angle + this.favourableAngleRange / 2;
-    rangeEnd = rangeEnd > 360 ? 360 : rangeEnd;
+        return { right, left };
+      }
+    };
 
-    return { rangeStart, rangeEnd };
+    /*
+      1. Edge is a corner
+      2. Not an corner, but current angle is a quadrantal angle
+    */
+    //#region
+    // if (
+    //   corners.includes(edge) ||
+    //   (!corners.includes(edge) && quadrantalAngles.includes(angle))
+    // ) {
+    //   const favourableRangeAccountedRanges = getFavourableRangeAccountedRanges({
+    //     ranges: validRanges[edge],
+    //   });
+
+    //   return favourableRangeAccountedRanges;
+    // }
+    //#endregion
+
+    //#region Pick the favourable side
+    //#endregion
   }
 
-  getFavourableAngle({ angle }) {
-    const { isViolating, message } = this.getViolatorMessage({
+  getFavourableAngle({ angle, edge, x, y }) {
+    //#region
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [angle],
+      values: [angle, x, y],
     });
     if (isViolating) throw new TypeError(message);
 
-    angle = Math.abs(angle);
-    angle = angle > 360 ? angle % 360 : angle;
-
-    const { rangeStart, rangeEnd } = this.getFavourableAngleRange({ angle });
-
-    const randomFavourableAngle = getRandomNum({
-      min: rangeStart,
-      max: rangeEnd,
+    [isViolating, message] = getViolatorMessage({
+      request: "string",
+      values: [edge],
     });
+    if (isViolating) throw new TypeError(message);
+    //#endregion
 
-    return randomFavourableAngle;
+    // Make the angle absolute
+    // angle = Math.abs(angle);
+
+    //#region Fixed values
+    const validRanges = {
+      left: [
+        { start: 270, end: 360 },
+        { start: 0, end: 90 },
+      ],
+
+      right: [{ start: 90, end: 270 }],
+
+      top: [{ start: 0, end: 180 }],
+
+      bottom: [{ start: 180, end: 360 }],
+
+      "left top": [{ start: 0, end: 90 }],
+
+      "right top": [{ start: 90, end: 180 }],
+
+      "right bottom": [{ start: 180, end: 270 }],
+
+      "left bottom": [{ start: 270, end: 360 }],
+    };
+
+    const corners = ["left top", "right top", "left bottom", "right bottom"];
+    const quadrantalAngles = [0, 90, 270, 180, 360];
+    //#endregion
+
+    /*
+      1. Range is 0
+      2. Edge is corner, and angle is greater than or equal to 90
+      3. Not an corner but edge range equals to 180
+    */
+    //#region
+    if (
+      this.favourableAngleRange <= 0 ||
+      (corners.includes(edge) && this.favourableAngleRange >= 90) ||
+      (!corners.includes(edge) && this.favourableAngleRange >= 180)
+    ) {
+      const fullRange = validRanges[edge];
+
+      if (fullRange.length > 1) {
+        const randomPart =
+          fullRange[getRandomNum({ min: 0, max: fullRange.length - 1 })];
+
+        return getRandomNum({ min: randomPart.start, max: randomPart.end });
+      }
+
+      return getRandomNum({ min: fullRange[0].start, max: fullRange[0].end });
+    }
+    //#endregion
   }
 
   adjustForPadding({ wall, x, y }) {
-    const { isViolating, message } = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [wall, x, y],
+      values: [x, y],
+    });
+    if (isViolating) throw new TypeError(message);
+
+    [isViolating, message] = getViolatorMessage({
+      request: "string",
+      values: [wall],
     });
     if (isViolating) throw new TypeError(message);
 
@@ -101,7 +245,7 @@ export class PathGenerator extends RayCast {
   }
 
   generate({ posX, posY, angle, steps }) {
-    const { isViolating, message } = this.getViolatorMessage({
+    const [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [posX, posY, angle, steps],
     });
@@ -109,63 +253,108 @@ export class PathGenerator extends RayCast {
 
     let path = `M ${posX} ${posY} `;
 
-    let targetXOne,
-      targetYOne,
-      targetXOnePadded,
-      targetYOnePadded,
-      targetXTwo,
-      targetYTwo,
-      oldAngle,
-      newAngle,
-      targetEdgeOne;
+    let controlX,
+      controlY,
+      controlXPadded,
+      controlYPadded,
+      targetX,
+      targetY,
+      targetYPadded,
+      targetXPadded,
+      endPointX,
+      endPointY,
+      targetEdge;
 
+    /*#region
+  I need 3 positions to create a curve.
+  starting, control, and end.
+
+  on first run,
+  initial pos = [0, 0],
+
+  casts a ray,
+  ges the first control = [1920, 0]
+
+  craete padded version of the control
+
+  wherever the first control lands, 
+  get an angle of that edge's valid range,
+  casts another ray from control with new angle,
+  gets the target = [877, 1080]
+  
+
+  stop in the midpoint, since the same starting point and ending point at the end won't create a smooth curve.
+
+
+  thus creates an curve with the padded control and target.
+
+  do not need to care for the current position since the pen is already there.
+
+  on the second run,
+  now, convert the first target into control = the convered mid points 
+
+  another variable, one is targetx,y and the one is ending x, y
+
+  from the control, 
+  get an angle,
+  casts another ray from control with new angle,
+  gets the target = [x, y]
+
+  and loop
+#endregion*/
+
+    /* 
+    Step: 1
+    On the inital run,
+    the first target positions will always be control
+    Uses the initial values
+    */
+    //  This is Q1
+    ({
+      targetPos: { targetLeft: controlX, targetTop: controlY },
+      targetEdgeTitle: targetEdge,
+    } = this.cast({
+      x: posX,
+      y: posY,
+      angle,
+    }));
+
+    // Step 2
     for (let i = 0; i < steps; i++) {
-      /*
-       Assign angle as the value in the initial run and
-       get new favourable angles on the consquitive ones using newAngle
-      */
-      oldAngle = i === 0 ? angle : newAngle;
+      if (i !== 0) {
+        controlX = targetX;
+        controlY = targetY;
+      }
 
-      // Get the name of the facing edge and the distance from current position
-      ({
-        targetPos: { targetLeft: targetXOne, targetTop: targetYOne },
-
-        targetEdgeTitle: targetEdgeOne,
-      } = this.cast(
-        i === 0
-          ? {
-              x: posX,
-              y: posY,
-              angle: oldAngle,
-            }
-          : {
-              x: targetXOne,
-              y: targetYOne,
-              angle: oldAngle,
-            },
-      ));
-
-      // Apply padding to the targetDistance for control
-      ({ paddedX: targetXOnePadded, paddedY: targetYOnePadded } =
+      // Apply padding to the curernt control for control
+      ({ paddedX: controlXPadded, paddedY: controlYPadded } =
         this.adjustForPadding({
-          wall: targetEdgeOne,
-          x: targetXOne,
-          y: targetYOne,
+          wall: targetEdge,
+          x: controlX,
+          y: controlY,
         }));
 
-      // Get a second target from the target 1,
-      newAngle = this.getFavourableAngle({
-        angle: oldAngle,
+      // Get a new angle using the current pen position, which is the controlY and controlY
+      angle = this.getFavourableAngle({
+        angle,
+        edge: targetEdge,
+        x: controlX,
+        y: controlY,
       });
 
-      // Get the name of the facing edge and the distance from target 1
-      ({
-        targetPos: { targetLeft: targetXTwo, targetTop: targetYTwo },
+      // Get a second target from the previously casted position
+      // This is Q2
+      (({
+        targetPos: { targetLeft: targetX, targetTop: targetY },
+        targetEdgeTitle: targetEdge,
       } = this.cast({
-        x: targetXOne,
-        y: targetYOne,
-        angle: newAngle,
-      }));
+        x: controlX,
+        y: controlY,
+        angle: angle,
+      })),
+        // Get midpoint, where the curve ends
+        (endPointX = (controlX + targetX) / 2));
+      endPointY = (controlY + targetY) / 2;
 
       /*
       Attach curve command to the path
@@ -181,14 +370,22 @@ export class PathGenerator extends RayCast {
         For the last run, set the initial position as [endPositionX, endPositionY] to create a closed shape
         */
 
-        curveCommand += `Q ${targetXOnePadded} ${targetYOnePadded} ${posX} ${posY} `;
+        // Apply padding to the targetDistance for control
+        ({ paddedX: targetXPadded, paddedY: targetYPadded } =
+          this.adjustForPadding({
+            wall: targetEdge,
+            x: targetX,
+            y: targetY,
+          }));
+
+        curveCommand += `Q ${targetXPadded} ${targetYPadded} ${posX} ${posY} `;
       } else {
         /*
-        target 1 with the padding adjusted is the control, while
-        target 2 **without the padding adjusted is the [endPositionX, endPositionY] 
+        control points with the padding adjusted is the control, while
+        end points
         */
 
-        curveCommand += `Q ${targetXOnePadded} ${targetYOnePadded} ${targetXTwo} ${targetYTwo} `;
+        curveCommand += `Q ${controlXPadded} ${controlYPadded} ${endPointX}  ${endPointY} `; // Space needed for chaining and visual
       }
 
       path += curveCommand;
@@ -201,21 +398,129 @@ export class PathGenerator extends RayCast {
   }
 }
 
-const generator = new PathGenerator({
-  height: 500,
-  width: 500,
-  padding: 0,
-  favourableAngleRange: 20,
-});
+/*
+ANGLE SELECTION WHEN SITTING ON AN EDGE OR A CORNER
 
-const generatedPath = generator.generate({
-  posX: 250,
-  posY: 250,
-  angle: 50,
-  steps: 2,
-});
+Favourable range:
+- Always use its absolute value.
+- It cannot exceed 180 degrees. If it does, set it to 180.
+- Reason: above 180 it would create an infinite loop (algorithmically, not literally).
 
-console.log(generatedPath);
+
+=====================================================
+SCENARIO 1: SITTING ON AN EDGE (NOT A CORNER)
+=====================================================
+
+Rule:
+- An edge blocks 180 degrees on its side.
+- E.g. sitting on the right edge, anything in 270-90 returns the same edge as the
+  target indefinitely.
+- The new angle must come from the opposite 180 degree range, while accounting
+  for the favourable angle.
+- E.g. with a favourable angle of 60 on the right edge, the random angle can only
+  be from 90-150 or 210-270.
+
+Full available range per edge (before applying the favourable range):
+- left:   270-90
+- right:  90-270
+- top:    0-180
+- bottom: 180-0
+
+Getting the favourable ranges for an edge:
+- Each edge range has a starting point and an end point. Angles cannot go below
+  the start or above the end.
+- Add the favourable range to the starting point to get the end of the first
+  sub-range.
+- Subtract the favourable range from the ending point to get the start of the
+  second sub-range.
+- For each sub-range, the higher number becomes the max and the lower number
+  becomes the min.
+- If a result goes below 0, wrap it within the 360 degree range:
+  360 - abs(result).
+
+Examples with a favourable range of 60:
+- left:
+- 270-90
+    # for ove 360deg scenarios:
+    1. 270 + 180 = 450  
+    ->  450 > 360 
+    -> 450-360 = 90, 90 + 270 = 360 
+    -> 270 - 360
+
+
+    2. 270 + 95 = 365  
+    ->  365 > 360 
+    -> 365-360 = 5, 5 + 270 = 275 
+    -> 270 - 275
+
+Test for bottom with a favourable range of 180:
+
+       270 + 180 = 450
+      ->  wrap: abs(360 - abs(450)) = 110  ->  270 + 110 = 
+
+      270 + 180 = 450 > 360, since I'm trying to go over 
+
+
+    90 - 60  = 30   ->  30-90
+- right:
+- 90-270
+    90 + 60  = 150  ->  90-150
+    270 - 60 = 210  ->  210-270
+- top:
+- 0-180
+    0 + 60   = 60   ->  0-60
+    180 - 60 = 120  ->  120-180
+- bottom:
+- 180-0
+    180 + 60 = 240  ->  180-240
+    0 - 60   = -60  ->  wrap: 360 - abs(-60) = 300  ->  300-360
+
+Test for bottom with a favourable range of 180:
+    180 + 180 = 360  ->  180-360
+    0 - 180   = -180 ->  wrap: 360 - abs(-180) = 180  ->  180-360
+
+Picking the angle:
+- Pick one of the two sub-ranges at random, then pick a random number within it.
+
+
+if it goes over 360 or under 0, instead of one, return two ranges.
+Pick one side, then if ther are more than one range for that side, pick one of them, both picks should be random.
+
+
+=====================================================
+SCENARIO 2: SITTING AT A CORNER
+=====================================================
+
+Rule:
+- A corner blocks 270 degrees from its direction.
+- Only a 90 degree range is available, and that whole range is what the favourable
+  range works within.
+- E.g. sitting at top-right, the random angle can only come from 90-180. With a
+  favourable range of 60, that becomes 90-150 or 120-180.
+
+Available range per corner (numbered 1-4):
+- 1: top-left      0-90
+- 2: top-right     90-180
+- 3: bottom-right  180-270
+- 4: bottom-left   270-0 (270-360)
+    with a favourable range of 60: 270-330 or 300-360
+
+Getting the corner range from its number:
+- Max of the range   = corner number * 90
+- Start of the range = (corner number * 90) - 90
+
+Limit (same logic as edges, but the range cannot go over 90 degrees):
+- If the favourable range, as is or doubled, is greater than or equal to 90
+  degrees, simply pick a random number within the whole corner range.
+- If it is below 90, split it like the edges.
+- Example (top-left, favourable range of 30):
+    0 + 30  = 30  ->  0-30
+    90 - 30 = 60  ->  60-90
+
+Picking the angle:
+- Pick a random sub-range (or the whole corner range if the limit above applies),
+  then pick a random number within it.
+*/
 
 /*
 
