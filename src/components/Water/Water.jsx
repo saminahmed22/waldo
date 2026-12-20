@@ -34,6 +34,24 @@ export default function Water({ mode }) {
           pointerEvents: "none",
           zIndex: 500,
         }}
+        layerAnimatable={true}
+        layerAnimatableStyles={[
+          [
+            {
+              transform: `translate(-${getRandomNum({ min: 10, max: 25 })}px, -${getRandomNum({ min: 5, max: 10 })}px)`,
+              easing: "ease",
+            },
+
+            { easing: "ease" },
+          ],
+          {
+            // sync options
+            duration: 10000,
+            iterations: Infinity,
+            fill: "forwards",
+            direction: "alternate",
+          },
+        ]}
         duplicatedLayerStyles={{
           zIndex: 380, // below water(level 2) shadow level
           position: "absolute",

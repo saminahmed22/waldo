@@ -10,6 +10,8 @@ dx = Movements in horizontal direction
 dy = Movements in vertical direction
 */
 
+import getViolatorMessage from "./errorCheck.js";
+
 export class RayCast {
   constructor({ height, width }) {
     this.top = 0;
@@ -18,51 +20,8 @@ export class RayCast {
     this.right = width;
   }
 
-  /*
-  takes 3 property for each param object: {
-  name: string, value: as is, expected: type
-  }
-  */
-  getViolatorMessage({
-    request = "string" | "number" | "object",
-    values = [],
-    object,
-  }) {
-    let isViolating = false;
-    let message = "";
-
-    if (request === "string") {
-      for (const value of values) {
-        isViolating = typeof value !== "string";
-
-        if (isViolating) break;
-      }
-
-      message = "Requires a string.";
-    } else if (request === "number") {
-      for (const value of values) {
-        isViolating =
-          isNaN(value) || !isFinite(value) || typeof value !== "number";
-
-        if (isViolating) break;
-      }
-
-      message = "Requires a number.";
-    } else if (request === "object") {
-      isViolating =
-        Array.isArray(object) ||
-        typeof object !== "object" ||
-        typeof object === "number" ||
-        typeof object === "string";
-
-      message = "Requires an object";
-    }
-
-    return [isViolating, message];
-  }
-
   convertToRadian({ angle }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [angle],
     });
@@ -72,7 +31,7 @@ export class RayCast {
   }
 
   getMovementsOnAxis({ angleRadian }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [angleRadian],
     });
@@ -94,7 +53,7 @@ export class RayCast {
   }
 
   getDistance({ x, y }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [x, y],
     });
@@ -124,13 +83,13 @@ export class RayCast {
       distanceFromBottom: 0,
     },
   }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [dx, dy, ...Object.values(distances)],
     });
     if (isViolating) throw new TypeError(message);
 
-    [isViolating, message] = this.getViolatorMessage({
+    [isViolating, message] = getViolatorMessage({
       request: "object",
       object: distances,
     });
@@ -156,7 +115,7 @@ export class RayCast {
   }
 
   getSteps({ dx, dy, facingWalls = {} }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [dx, dy, ...Object.values(facingWalls)],
     });
@@ -190,7 +149,7 @@ export class RayCast {
   }
 
   getTargetEdgeTitle({ dx, dy, targetLeft, targetTop }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [dx, dy, targetLeft, targetTop],
     });
@@ -235,13 +194,13 @@ export class RayCast {
   }
 
   getFinalPositions({ leftPos, topPos, dx, dy, steps }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [leftPos, topPos, dx, dy],
     });
     if (isViolating) throw new TypeError(message);
 
-    [isViolating, message] = this.getViolatorMessage({
+    [isViolating, message] = getViolatorMessage({
       request: "object",
       object: steps,
     });
@@ -256,7 +215,7 @@ export class RayCast {
   }
 
   cast({ x, y, angle }) {
-    let [isViolating, message] = this.getViolatorMessage({
+    let [isViolating, message] = getViolatorMessage({
       request: "number",
       values: [x, y, angle],
     });
