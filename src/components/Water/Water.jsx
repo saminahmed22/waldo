@@ -31,6 +31,8 @@ export default function Water({ mode }) {
         level={1}
         duplicateLayer={true}
         layerStyles={{
+          height: "110vh",
+          width: "110vw",
           pointerEvents: "none",
           zIndex: 500,
         }}
@@ -76,8 +78,6 @@ export default function Water({ mode }) {
             count: 12,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: true,
-            offsetX: 75,
-            offsetY: 75,
             elementStyle: {
               height: "75px",
               width: "75px",
@@ -142,11 +142,9 @@ export default function Water({ mode }) {
         }}
         elements={{
           fishies: {
-            count: 5,
+            count: 50,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: false,
-            offsetX: 75,
-            offsetY: 75,
             animatable: true,
 
             elementStyle: {
@@ -155,16 +153,6 @@ export default function Water({ mode }) {
               cursor: "pointer",
               position: "absolute",
               imageRendering: "pixelated",
-            },
-
-            elementRandomStyle: () => {
-              const randomStylesForOriginal = {
-                rotate: `${getRandomNum({ min: 0, max: 360 })}deg`,
-              };
-
-              const randomStylesForDuplicate = {};
-
-              return { randomStylesForOriginal, randomStylesForDuplicate };
             },
 
             elementMouseEnterStyle: {
@@ -202,8 +190,7 @@ export default function Water({ mode }) {
             count: 16,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: true,
-            offsetX: 75,
-            offsetY: 75,
+
             elementStyle: {
               height: "75px",
               width: "75px",
@@ -217,8 +204,7 @@ export default function Water({ mode }) {
             count: 120,
             adjustCountBasedOnViewPortSize: true,
             randomOrder: true,
-            offsetX: 75,
-            offsetY: 75,
+
             duplicateElement: true,
             elementStyle: {
               height: "75px",
