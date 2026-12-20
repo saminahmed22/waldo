@@ -1,12 +1,13 @@
 import styles from "./Layer.module.css";
 
 // Hooks
-import { useState, useRef, useEffect, cloneElement, Fragment } from "react";
+import { useState, useEffect, cloneElement, Fragment } from "react";
 
 // Helpers
 import { getRandomNum } from "../../helpers/getRandomNum";
 import getViewPortSize from "../../helpers/getViewPortSize";
 import getPoissionSamplings from "../../helpers/possion";
+import { PathGenerator } from "../../helpers/pathGenerator";
 
 /*
 Element options: count, randomOrder, offsetX, offsetY, elementStyle
@@ -21,12 +22,9 @@ export default function Layer({
   duplicatedLayerStyles = {},
 }) {
   // states
-  const [viewPortSize, setViewPortSize] = useState(getViewPortSize());
+  const [viewPortSize] = useState(getViewPortSize());
 
-  // Refs
-  const elementFamily = useRef({});
-
-  // Effects
+  //#region Effects
 
   // Layer specific animations
   useEffect(() => {
@@ -41,7 +39,7 @@ export default function Layer({
     targetLayers.forEach((layer) => {
       attachLayerAnimation({ layer });
     });
-  }, []);
+  }, [layerAnimatable, layerAnimatableStyles, level]);
 
   // Element specific animations
   useEffect(() => {
@@ -62,7 +60,7 @@ export default function Layer({
         ],
         {
           // sync options
-          duration: 50000,
+          duration: 140000,
           iterations: Infinity,
           fill: "forwards",
         },
@@ -71,23 +69,18 @@ export default function Layer({
 
     Object.entries(elements).forEach(([key, value]) => {
       if (value.animatable) {
-        const elementClasses = elementFamily.current[key];
+        const targetElements = document.querySelectorAll(`.${key}`);
 
-        elementClasses.forEach((elementClass) => {
-          const targetElements = document.querySelectorAll(`.${elementClass}`);
-
-          console.log(targetElements);
-          targetElements.forEach((targetElement) => {
-            attachSwimAnimation({ targetElement });
-          });
+        targetElements.forEach((targetElement) => {
+          attachSwimAnimation({ targetElement });
         });
       }
     });
   }, [elements]);
-
+  //#endregion
   const uniquePositions = getPoissionSamplings({
-    height: viewPortSize.top - 75,
-    width: viewPortSize.left - 75,
+    height: viewPortSize.top,
+    width: viewPortSize.left,
     radius: 60,
   });
 
@@ -122,8 +115,7 @@ export default function Layer({
     index,
     assetURL,
     animatable,
-    offsetX = 0,
-    offsetY = 0,
+    generator,
     duplicateElement,
     elementStyle,
     duplicateElementStyle,
@@ -143,32 +135,34 @@ export default function Layer({
 
     const elementID = `${key}_${index}`;
 
-    const { posX, posY } = getPositions({ offsetX, offsetY });
+    const { posX, posY } = getPositions();
+
+    const offsetPath = animatable
+      ? generator.generate({
+          posX,
+          posY,
+          angle: getRandomNum({ min: 0, max: 360 }),
+          steps: 15,
+        })
+      : null;
 
     const { randomStylesForOriginal, randomStylesForDuplicate } =
       elementRandomStyle();
-
-    elementFamily.current = {
-      ...elementFamily.current,
-      [key]: new Set([...(elementFamily.current[key] || []), elementID]),
-    };
 
     const element = (
       <img
         key={elementID}
         src={assetURL}
-        alt={`A ${key.slice(0, -1)}`} // Asset names are saved in plural forms, e.g., "rocks" -> "rock"
-        className={`${styles.decor} ${elementID}`}
+        alt={`A ${key.slice(0, -1)}`} // Asset names are saved in plural forms, e.g. "rocks" -> "rock"
+        className={`${elementID} ${key}`}
         style={{
-          left: `${posX}px`,
-          top: `${posY}px`,
+          ...(!animatable && {
+            left: `${posX}px`,
+            top: `${posY}px`,
+          }),
 
           ...(animatable && {
-            offsetPath:
-              "path('M 334.017 208.315 C 400.496 263.834 492.89 308.588 513.636 402.652 C 528.609 470.538 481.684 523.395 426.126 555.251 C 400.646 569.862 282.717 535.623 250.643 521.739 C 239.556 516.939 212.627 504.752 215.646 488.39 C 227.59 423.669 547.908 422.223 574.197 421.011 C 605.765 419.556 777.092 420.553 756.309 349.372 C 729.245 256.676 534.126 164.346 455.395 132.007 C 404.477 111.092 145.945 19.643 98.632 58.691 C 58.25 92.018 38.25 269.152 42.868 319.429 C 47.482 369.663 68.268 404.653 120.228 373.335 C 223.898 310.849 250.648 137.808 330.489 47.858 C 392.526 -22.034 455.346 88.965 489.05 130.586 C 552.374 208.786 711.889 402.529 705.051 512.477 C 700.084 592.329 564.494 578.126 511.861 572.474 C 429.607 563.643 288.231 528.264 250.175 444.47 C 236.874 415.181 244.703 395.402 245.53 364.997 C 247.447 294.488 220.665 227.793 216.084 158.692 C 210.12 68.738 320.822 197.296 334.017 208.315 Z')",
-
-            left: `50%`,
-            top: `10%`,
+            offsetPath: `path('${offsetPath}')`,
           }),
 
           offsetRotate: "auto",
@@ -217,31 +211,9 @@ export default function Layer({
   };
 
   const getElementsGroup = ({ key, value, assetURLs }) => {
-    const groupArr = [];
+    let { count, adjustCountBasedOnViewPortSize, randomOrder } = value;
 
-    let {
-      count,
-      adjustCountBasedOnViewPortSize,
-      randomOrder,
-      offsetX,
-      offsetY,
-      animatable,
-      duplicateElement,
-      elementStyle,
-      duplicateElementStyle,
-      elementRandomStyle,
-      elementMouseEnterStyle,
-      elementMouseLeaveStyle,
-      elementMouseDownStyle,
-      elementMouseUpStyle,
-      elementClickStyle,
-    } = value;
-
-    const filteredURLs = Object.keys(assetURLs).filter((address) =>
-      address.includes(key),
-    );
-
-    const maxAssetCount = filteredURLs.length;
+    const maxAssetCount = assetURLs.length;
 
     // Adjust count based on viewport size
     if (
@@ -249,50 +221,38 @@ export default function Layer({
       (viewPortSize.left < 800 || viewPortSize.top < 500)
     ) {
       count = Math.floor(count / 2);
+
+      if (count < 1) {
+        count = 1;
+      }
     }
 
-    for (let index = 0; index < count; index++) {
-      let targetAsset;
+    const generator = new PathGenerator({
+      height: viewPortSize.top,
+      width: viewPortSize.left,
+      padding: 75,
+      favourableAngleRange: 0,
+    });
 
+    const groupArr = [];
+
+    for (let index = 0; index < count; index++) {
       if (!uniquePositions.length) break;
 
-      if (randomOrder) {
-        targetAsset = getRandomNum({ min: 0, max: maxAssetCount - 1 });
-      } else {
-        targetAsset = index < maxAssetCount - 1 ? index : index % maxAssetCount;
-      }
+      let targetAsset = randomOrder
+        ? getRandomNum({ min: 0, max: maxAssetCount - 1 })
+        : index < maxAssetCount - 1
+          ? index
+          : index % maxAssetCount;
 
-      /*
-      Need to filter since I'm importing all the assets at once
-
-      And again query the assetURLs object for the default path
-      
-      {
-      [path with original name]: {
-      default: path with current name
-      }
-      }
-      */
-
-      const assetKeyAddress = filteredURLs[targetAsset];
-      const assetURL = assetURLs[assetKeyAddress];
+      const assetURL = assetURLs[targetAsset];
 
       const element = getElement({
         key,
         index,
         assetURL,
-        offsetX,
-        offsetY,
-        animatable,
-        duplicateElement,
-        elementStyle,
-        duplicateElementStyle,
-        elementRandomStyle,
-        elementMouseEnterStyle,
-        elementMouseLeaveStyle,
-        elementMouseDownStyle,
-        elementMouseUpStyle,
-        elementClickStyle,
+        generator,
+        ...value,
       });
 
       groupArr.push(element);
@@ -307,9 +267,24 @@ export default function Layer({
       import: "default",
     });
 
-    const elementsArr = Object.entries(elements).map(([key, value]) =>
-      getElementsGroup({ key, value, assetURLs }),
-    );
+    const elementsArr = Object.entries(elements).map(([key, value]) => {
+      /*
+      Need to filter since I'm importing all the assets at once
+
+      And again query the assetURLs object for the default path
+      
+      {
+      [path with original name]: {
+      default: path with current name
+      }
+      }
+      */
+      const filteredURLs = Object.values(assetURLs).filter((address) =>
+        address.includes(key),
+      );
+
+      return getElementsGroup({ key, value, assetURLs: filteredURLs });
+    });
 
     return elementsArr;
   };
@@ -325,7 +300,7 @@ export default function Layer({
   );
 
   return duplicateLayer ? (
-    <>
+    <Fragment>
       {layer}
       {cloneElement(layer, {
         style: {
@@ -333,7 +308,7 @@ export default function Layer({
         },
         key: `layer_${level}_duplicate`,
       })}
-    </>
+    </Fragment>
   ) : (
     layer
   );
