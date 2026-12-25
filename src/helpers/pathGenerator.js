@@ -78,7 +78,7 @@ So pick a random number from that range, and return it.
   getFavourableRange({ edge, angle, x, y }) {
     let [isViolating, message] = getViolatorMessage({
       request: "string",
-      values: [edge],
+      values: { edge },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -127,13 +127,13 @@ So pick a random number from that range, and return it.
     //#region
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [angle, x, y],
+      values: { angle, x, y },
     });
     if (isViolating) throw new TypeError(message);
 
     [isViolating, message] = getViolatorMessage({
       request: "string",
-      values: [edge],
+      values: { edge },
     });
     if (isViolating) throw new TypeError(message);
     //#endregion
@@ -195,13 +195,13 @@ So pick a random number from that range, and return it.
   adjustForPadding({ wall, x, y }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [x, y],
+      values: { x, y },
     });
     if (isViolating) throw new TypeError(message);
 
     [isViolating, message] = getViolatorMessage({
       request: "string",
-      values: [wall],
+      values: { wall },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -247,7 +247,7 @@ So pick a random number from that range, and return it.
   generate({ posX, posY, angle, steps }) {
     const [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [posX, posY, angle, steps],
+      values: { posX, posY, angle, steps },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -397,6 +397,26 @@ So pick a random number from that range, and return it.
     return path;
   }
 }
+
+const generator = new PathGenerator({
+  height: 500,
+  width: 500,
+  padding: 0,
+  favourableAngleRange: 0,
+});
+
+const largeData = generator.generate({
+  posX: 250,
+  posY: 250,
+  angle: 0,
+  steps: 50,
+});
+
+console.dir(largeData, {
+  depth: null,
+  maxArrayLength: null,
+  maxStringLength: null,
+});
 
 /*
 ANGLE SELECTION WHEN SITTING ON AN EDGE OR A CORNER

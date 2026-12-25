@@ -23,7 +23,7 @@ export class RayCast {
   convertToRadian({ angle }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [angle],
+      values: { angle },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -33,7 +33,7 @@ export class RayCast {
   getMovementsOnAxis({ angleRadian }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [angleRadian],
+      values: { angleRadian },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -55,7 +55,7 @@ export class RayCast {
   getDistance({ x, y }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [x, y],
+      values: { x, y },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -85,13 +85,13 @@ export class RayCast {
   }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [dx, dy, ...Object.values(distances)],
+      values: { dx, dy, ...Object.values(distances) },
     });
     if (isViolating) throw new TypeError(message);
 
     [isViolating, message] = getViolatorMessage({
       request: "object",
-      object: distances,
+      values: { distances },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -117,7 +117,7 @@ export class RayCast {
   getSteps({ dx, dy, facingWalls = {} }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [dx, dy, ...Object.values(facingWalls)],
+      values: { dx, dy, ...Object.values(facingWalls) },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -151,7 +151,7 @@ export class RayCast {
   getTargetEdgeTitle({ dx, dy, targetLeft, targetTop }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [dx, dy, targetLeft, targetTop],
+      values: { dx, dy, targetLeft, targetTop },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -196,13 +196,13 @@ export class RayCast {
   getFinalPositions({ leftPos, topPos, dx, dy, steps }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [leftPos, topPos, dx, dy],
+      values: { leftPos, topPos, dx, dy },
     });
     if (isViolating) throw new TypeError(message);
 
     [isViolating, message] = getViolatorMessage({
       request: "object",
-      object: steps,
+      values: { steps },
     });
     if (isViolating) throw new TypeError(message);
 
@@ -217,7 +217,7 @@ export class RayCast {
   cast({ x, y, angle }) {
     let [isViolating, message] = getViolatorMessage({
       request: "number",
-      values: [x, y, angle],
+      values: { x, y, angle },
     });
     if (isViolating) throw new TypeError(message);
 
