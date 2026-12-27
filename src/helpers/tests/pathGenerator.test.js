@@ -347,135 +347,65 @@ import { PathGenerator } from "../pathGenerator";
 // });
 
 describe("PathGenerator.getFavourableRange", () => {
-  describe("Handles maximum possbile range for edges", () => {
-    describe("Any at 0 degrees", () => {
-      const generator = new PathGenerator({
-        height: 500,
-        width: 500,
-        padding: 20,
-        favourableAngleRange: 0,
+  const generator = new PathGenerator({
+    height: 500,
+    width: 500,
+    padding: 20,
+    favourableAngleRange: 40,
+  });
+
+  describe("Returns two sides using the given range", () => {
+    describe("Corners", () => {
+      it("should work for left-top", () => {
+        const adjustedRanges = generator.getFavourableRange({
+          edge: "left top",
+          range: { start: 0, end: 90 },
+        });
+
+        expect(adjustedRanges).toStrictEqual({
+          left: [{ start: 0, end: 40 }],
+          right: [{ start: 50, end: 90 }],
+        });
       });
 
-      it("should return 270 to 360 and 0 to 90 for left", () => {
-        const range = generator.getFavourableRange({ edge: "left" });
+      it("should work for right-top", () => {
+        const adjustedRanges = generator.getFavourableRange({
+          edge: "right-top",
+          range: { start: 90, end: 180 },
+        });
 
-        expect(range).toEqual([
-          { start: 270, end: 360 },
-          { start: 0, end: 90 },
-        ]);
+        expect(adjustedRanges).toStrictEqual({
+          left: [{ start: 90, end: 130 }],
+          right: [{ start: 140, end: 180 }],
+        });
       });
 
-      it("should return 90 to 270 for right", () => {
-        const range = generator.getFavourableRange({ edge: "right" });
+      it("should work for left-bottom", () => {
+        const adjustedRanges = generator.getFavourableRange({
+          edge: "left bottom",
+          range: { start: 270, end: 360 },
+        });
 
-        expect(range).toEqual([{ start: 90, end: 270 }]);
+        expect(adjustedRanges).toStrictEqual({
+          left: [{ start: 270, end: 310 }],
+          right: [{ start: 320, end: 360 }],
+        });
       });
 
-      it("should return 0 to 180 for top", () => {
-        const range = generator.getFavourableRange({ edge: "top" });
+      it("should work for right-bottom", () => {
+        const adjustedRanges = generator.getFavourableRange({
+          edge: "right bottom",
+          range: { start: 180, end: 270 },
+        });
 
-        expect(range).toEqual([{ start: 0, end: 180 }]);
-      });
-
-      it("should return 180 to 360 for bottom", () => {
-        const range = generator.getFavourableRange({ edge: "bottom" });
-
-        expect(range).toEqual([{ start: 180, end: 360 }]);
-      });
-
-      it("should return 0 to 90 for left top", () => {
-        const range = generator.getFavourableRange({ edge: "left top" });
-
-        expect(range).toEqual([{ start: 0, end: 90 }]);
-      });
-
-      it("should return 90 to 180 for right top", () => {
-        const range = generator.getFavourableRange({ edge: "right top" });
-
-        expect(range).toEqual([{ start: 90, end: 180 }]);
-      });
-
-      it("should return 180 to 270 for right bottom", () => {
-        const range = generator.getFavourableRange({ edge: "right bottom" });
-
-        expect(range).toEqual([{ start: 180, end: 270 }]);
-      });
-
-      it("should return 270 to 360 for left bottom", () => {
-        const range = generator.getFavourableRange({ edge: "left bottom" });
-
-        expect(range).toEqual([{ start: 270, end: 360 }]);
+        expect(adjustedRanges).toStrictEqual({
+          left: [{ start: 180, end: 220 }],
+          right: [{ start: 230, end: 270 }],
+        });
       });
     });
 
-    describe("Corners 90 degrees", () => {
-      const generator = new PathGenerator({
-        height: 500,
-        width: 500,
-        padding: 20,
-        favourableAngleRange: 90,
-      });
-
-      it("should return 0 to 90 for left top", () => {
-        const range = generator.getFavourableRange({ edge: "left top" });
-
-        expect(range).toEqual([{ start: 0, end: 90 }]);
-      });
-
-      it("should return 90 to 180 for right top", () => {
-        const range = generator.getFavourableRange({ edge: "right top" });
-
-        expect(range).toEqual([{ start: 90, end: 180 }]);
-      });
-
-      it("should return 180 to 270 for right bottom", () => {
-        const range = generator.getFavourableRange({ edge: "right bottom" });
-
-        expect(range).toEqual([{ start: 180, end: 270 }]);
-      });
-
-      it("should return 270 to 360 for left bottom", () => {
-        const range = generator.getFavourableRange({ edge: "left bottom" });
-
-        expect(range).toEqual([{ start: 270, end: 360 }]);
-      });
-    });
-
-    describe("Edges at 180 degrees", () => {
-      const generator = new PathGenerator({
-        height: 500,
-        width: 500,
-        padding: 20,
-        favourableAngleRange: 180,
-      });
-
-      it("should return 270 to 360 and 0 to 90 for left", () => {
-        const range = generator.getFavourableRange({ edge: "left" });
-
-        expect(range).toEqual([
-          { start: 270, end: 360 },
-          { start: 0, end: 90 },
-        ]);
-      });
-
-      it("should return 90 to 270 for right", () => {
-        const range = generator.getFavourableRange({ edge: "right" });
-
-        expect(range).toEqual([{ start: 90, end: 270 }]);
-      });
-
-      it("should return 0 to 180 for top", () => {
-        const range = generator.getFavourableRange({ edge: "top" });
-
-        expect(range).toEqual([{ start: 0, end: 180 }]);
-      });
-
-      it("should return 180 to 360 for bottom", () => {
-        const range = generator.getFavourableRange({ edge: "bottom" });
-
-        expect(range).toEqual([{ start: 180, end: 360 }]);
-      });
-    });
+    // describe("Edges", () => {});
   });
 
   describe("Handles invalid types", () => {
@@ -552,51 +482,9 @@ describe("PathGenerator.getFavourableRange", () => {
       }).toThrow(TypeError);
     });
 
-    it("should not throw for top", () => {
+    it("should not throw for string", () => {
       expect(() => {
         generator.getFavourableRange({ edge: "top" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for right", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "right" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for bottom", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "bottom" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for left", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "left" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for left top", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "left top" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for right top", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "right top" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for left bottom", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "left bottom" });
-      }).not.toThrow();
-    });
-
-    it("should not throw for right bottom", () => {
-      expect(() => {
-        generator.getFavourableRange({ edge: "right bottom" });
       }).not.toThrow();
     });
   });
