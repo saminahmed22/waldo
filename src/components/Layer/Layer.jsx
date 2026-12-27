@@ -60,7 +60,7 @@ export default function Layer({
         ],
         {
           // sync options
-          duration: 140000,
+          duration: 150_000,
           iterations: Infinity,
           fill: "forwards",
         },
@@ -231,7 +231,7 @@ export default function Layer({
       height: viewPortSize.top,
       width: viewPortSize.left,
       padding: 75,
-      favourableAngleRange: 0,
+      favourableAngleRange: 60,
     });
 
     const groupArr = [];
