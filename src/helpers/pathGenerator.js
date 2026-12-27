@@ -19,8 +19,7 @@ export class PathGenerator extends RayCast {
   /* 
   For edges,
 
-Since this case is only true for edges, no other factors,
-And I have the edge name and value,
+ I have the edge name and value,
 Simply take the edge's opposite axis,
 Take the actual size of that axis's, the bigger one.
 For example,
@@ -75,54 +74,56 @@ So pick a random number from that range, and return it.
     1. Edge is a corner
     2. Not an corner, but current angle is a quadrantal angle
   */
-  getFavourableRange({ edge, angle, x, y }) {
+  getFavourableRange({ edge, range = { start: 0, end: 0 } }) {
     let [isViolating, message] = getViolatorMessage({
       request: "string",
       values: { edge },
     });
     if (isViolating) throw new TypeError(message);
+    [isViolating, message] = getViolatorMessage({
+      request: "object",
+      values: { range },
+    });
+    if (isViolating) throw new TypeError(message);
+    [isViolating, message] = getViolatorMessage({
+      request: "number",
+      values: { start: range.start, end: range.end },
+    });
+    if (isViolating) throw new TypeError(message);
 
-    const getFavourableRangeAccountedRanges = ({ ranges = [] }) => {
-      // Add to start
-      // Sub from end
+    const left =
+      range.start + this.favourableAngleRange < 360
+        ? [
+            {
+              start: range.start,
+              end: range.start + this.favourableAngleRange,
+            },
+          ]
+        : [
+            { start: range.start, end: 360 },
+            {
+              start: 0,
+              end: range.start + this.favourableAngleRange - 360,
+            },
+          ];
 
-      if (ranges.length < 1) {
-        const range = ranges[0];
-        //       top: [{ start: 0, end: 180 }], 50
-        const right = {
-          start: range.start, // 0
-          end: range.start + this.favourableAngleRange, // 50
-        };
-        const left = {
-          start: range.start - this.favourableAngleRange, // 130
-          end: range.start, // 180
-        };
+    const right =
+      range.end - this.favourableAngleRange > 0
+        ? [
+            {
+              start: range.end - this.favourableAngleRange,
+              end: range.end,
+            },
+          ]
+        : [
+            { start: 360 + (range.end - this.favourableAngleRange), end: 360 },
+            { start: 0, end: range.end },
+          ];
 
-        return { right, left };
-      }
-    };
-
-    /*
-      1. Edge is a corner
-      2. Not an corner, but current angle is a quadrantal angle
-    */
-    //#region
-    // if (
-    //   corners.includes(edge) ||
-    //   (!corners.includes(edge) && quadrantalAngles.includes(angle))
-    // ) {
-    //   const favourableRangeAccountedRanges = getFavourableRangeAccountedRanges({
-    //     ranges: validRanges[edge],
-    //   });
-
-    //   return favourableRangeAccountedRanges;
-    // }
-    //#endregion
-
-    //#region Pick the favourable side
-    //#endregion
+    return { left, right };
   }
 
+  // Angle is only being use to check if it's a quadrantal angle or not
   getFavourableAngle({ angle, edge, x, y }) {
     //#region
     let [isViolating, message] = getViolatorMessage({
@@ -138,8 +139,10 @@ So pick a random number from that range, and return it.
     if (isViolating) throw new TypeError(message);
     //#endregion
 
-    // Make the angle absolute
-    // angle = Math.abs(angle);
+    // Normalize angle
+    if (angle > 360) {
+      angle = angle - 360;
+    }
 
     //#region Fixed values
     const validRanges = {
@@ -164,22 +167,23 @@ So pick a random number from that range, and return it.
     };
 
     const corners = ["left top", "right top", "left bottom", "right bottom"];
-    const quadrantalAngles = [0, 90, 270, 180, 360];
+    const quadrantalAngles = [0, 90, 180, 270, 360];
     //#endregion
 
+    const fullRange = validRanges[edge];
+
     /*
+      Return a random angle from the full valid range
+
       1. Range is 0
-      2. Edge is corner, and angle is greater than or equal to 90
-      3. Not an corner but edge range equals to 180
+      2. Edge is corner, and rangeAngle is greater than or equal to 90
+      3. Not an corner but  rangeAngle is greater than or equal to 180
     */
-    //#region
     if (
       this.favourableAngleRange <= 0 ||
       (corners.includes(edge) && this.favourableAngleRange >= 90) ||
       (!corners.includes(edge) && this.favourableAngleRange >= 180)
     ) {
-      const fullRange = validRanges[edge];
-
       if (fullRange.length > 1) {
         const randomPart =
           fullRange[getRandomNum({ min: 0, max: fullRange.length - 1 })];
@@ -189,7 +193,87 @@ So pick a random number from that range, and return it.
 
       return getRandomNum({ min: fullRange[0].start, max: fullRange[0].end });
     }
-    //#endregion
+
+    let ranges;
+
+    // Handles fixed ranges, based on the partitions they have(only left has two)
+    if (fullRange.length === 1) {
+      ranges = this.getFavourableRange({ edge, range: fullRange[0] });
+    } else {
+      /* 
+        this case only covers the left edge I guess?
+
+        the left edge covers 270-180deg range. Meaning it needs to get wrapped when it goes over 360,
+        so I've splitted the range into two parts.
+        partOne covers the fisrt part, and only the left side of part one is the actual left side coverage for the given position.
+        same goes for partTwo, but for this case, right side is the one that covers the actual right side.
+        */
+
+      // Ignoring edges, so might be a bug
+      const partOne = this.getFavourableRange({ edge, range: fullRange[0] });
+
+      const left = partOne.left;
+
+      const partTwo = this.getFavourableRange({ edge, range: fullRange[1] });
+      const right = partTwo.right;
+
+      ranges = { left, right };
+    }
+
+    if (
+      corners.includes(edge) ||
+      (!corners.includes(edge) && quadrantalAngles.includes(angle))
+    ) {
+      /* 
+    1. The edge is being hit is an corner, and the angle matches the one from the canvas center
+    2. The edge is NOT a corner but the angle is an quadrantal angle
+    */
+
+      const randomPart = getRandomNum({ min: 0, max: 1 })
+        ? ranges.left[0]
+        : ranges.right[0];
+
+      const randomAngle = getRandomNum({
+        min: randomPart.start,
+        max: randomPart.end,
+      });
+
+      return randomAngle;
+    } else {
+      /*
+    1. All ranges have two parts, right and left.
+    2. Pick the side the ray is heading towards, regardless the edge type.
+
+    I have the edge name and value,
+    Simply take the edge's opposite axis,
+    Take the actual size of that axis's, the bigger one.
+    For example,
+    If the target edge is bottom, it's opposite aixs is x,
+    Whos size is the width of the viewport.
+    Now, divide the size in two, if the final position on the opposite axis is less than the divided value, it's left otherwise right.
+    */
+
+      const oppositeAxisTitle = edge === "top" || edge === "bottom" ? "x" : "y";
+
+      const oppositeAxisValue = oppositeAxisTitle === "x" ? x : y;
+
+      const oppositeAxisSize =
+        oppositeAxisTitle === "x" ? this.right : this.bottom;
+
+      const oppositeAxisCenter = oppositeAxisSize / 2;
+
+      const targetSide =
+        oppositeAxisValue < oppositeAxisCenter ? "left" : "right";
+
+      const favourablePart = ranges[targetSide][0];
+
+      const randomAngle = getRandomNum({
+        min: favourablePart.start,
+        max: favourablePart.end,
+      });
+
+      return randomAngle;
+    }
   }
 
   adjustForPadding({ wall, x, y }) {
@@ -259,13 +343,12 @@ So pick a random number from that range, and return it.
       controlYPadded,
       targetX,
       targetY,
-      targetYPadded,
-      targetXPadded,
       endPointX,
       endPointY,
       targetEdge;
 
-    /*#region
+    //#region
+    /*
   I need 3 positions to create a curve.
   starting, control, and end.
 
@@ -301,12 +384,14 @@ So pick a random number from that range, and return it.
   gets the target = [x, y]
 
   and loop
-#endregion*/
+  */
+
+    //#endregion
 
     /* 
     Step: 1
     On the inital run,
-    the first target positions will always be control
+    the first target positions will always be control,
     Uses the initial values
     */
     //  This is Q1
@@ -326,7 +411,7 @@ So pick a random number from that range, and return it.
         controlY = targetY;
       }
 
-      // Apply padding to the curernt control for control
+      // Apply padding to the control
       ({ paddedX: controlXPadded, paddedY: controlYPadded } =
         this.adjustForPadding({
           wall: targetEdge,
@@ -344,16 +429,17 @@ So pick a random number from that range, and return it.
 
       // Get a second target from the previously casted position
       // This is Q2
-      (({
+      ({
         targetPos: { targetLeft: targetX, targetTop: targetY },
         targetEdgeTitle: targetEdge,
       } = this.cast({
         x: controlX,
         y: controlY,
-        angle: angle,
-      })),
-        // Get midpoint, where the curve ends
-        (endPointX = (controlX + targetX) / 2));
+        angle,
+      }));
+
+      // Get midpoint, where the curve ends
+      endPointX = (controlX + targetX) / 2;
       endPointY = (controlY + targetY) / 2;
 
       /*
@@ -370,15 +456,7 @@ So pick a random number from that range, and return it.
         For the last run, set the initial position as [endPositionX, endPositionY] to create a closed shape
         */
 
-        // Apply padding to the targetDistance for control
-        ({ paddedX: targetXPadded, paddedY: targetYPadded } =
-          this.adjustForPadding({
-            wall: targetEdge,
-            x: targetX,
-            y: targetY,
-          }));
-
-        curveCommand += `Q ${targetXPadded} ${targetYPadded} ${posX} ${posY} `;
+        curveCommand += `Q ${controlXPadded} ${controlYPadded} ${posX} ${posY} `;
       } else {
         /*
         control points with the padding adjusted is the control, while
@@ -398,27 +476,7 @@ So pick a random number from that range, and return it.
   }
 }
 
-const generator = new PathGenerator({
-  height: 500,
-  width: 500,
-  padding: 0,
-  favourableAngleRange: 0,
-});
-
-const largeData = generator.generate({
-  posX: 250,
-  posY: 250,
-  angle: 0,
-  steps: 50,
-});
-
-console.dir(largeData, {
-  depth: null,
-  maxArrayLength: null,
-  maxStringLength: null,
-});
-
-/*
+/*___OUTDATED
 ANGLE SELECTION WHEN SITTING ON AN EDGE OR A CORNER
 
 Favourable range:
@@ -542,7 +600,7 @@ Picking the angle:
   then pick a random number within it.
 */
 
-/*
+/*___OUTDATED
 
 X = position on x axis
 Y = position on y axis
