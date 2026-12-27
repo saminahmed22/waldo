@@ -85,7 +85,3 @@ export default function getViolatorMessage({
       return "This request is not supported.";
   }
 }
-
-console.log(
-  getViolatorMessage({ request: "string", values: { test: "hello" } }),
-);
