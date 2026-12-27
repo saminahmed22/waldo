@@ -1,9 +1,5 @@
 export function getRandomNum({ min = 0, max = 10 }) {
-  const randomNum = Math.floor(Math.random() * (max + 1));
+  const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
 
-  if (randomNum < min) {
-    return randomNum + min;
-  } else {
-    return randomNum;
-  }
+  return randomNum;
 }
