@@ -10,8 +10,7 @@ import Clock from "../Clock/Clock";
 import LeaderBoard from "../LeaderBoard/LeaderBoard";
 
 // Icons
-import timedIcon from "../../assets/icons/timed.svg";
-import freeIcon from "../../assets/icons/free.svg";
+import startIcon from "../../assets/icons/start.svg";
 import exitIcon from "../../assets/icons/exit.svg";
 
 export default function Dock({ mode, setMode }) {
@@ -21,7 +20,7 @@ export default function Dock({ mode, setMode }) {
 
   return (
     <div className={styles.dock}>
-      {(mode === "timed" || mode === "free") && (
+      {mode === "game" && (
         <>
           <div className={styles.targetsContainer}>
             <div className={styles.targetsContainerHeader}>Targets</div>
@@ -54,22 +53,12 @@ export default function Dock({ mode, setMode }) {
           <div className={styles.gameModeSelectBtnContainer}>
             <button
               onClick={() => {
-                modeBtnClickHandle({ selectedMode: "timed" });
+                modeBtnClickHandle({ selectedMode: "game" });
               }}
-              className={`${styles.timedBtn} ${styles.gameModeSelectBtn}`}
+              className={`${styles.startBtn}`}
             >
-              <img src={timedIcon} alt="Timed icon" />
-              Timed mode
-            </button>
-
-            <button
-              onClick={() => {
-                modeBtnClickHandle({ selectedMode: "free" });
-              }}
-              className={`${styles.freeBtn} ${styles.gameModeSelectBtn}`}
-            >
-              <img src={freeIcon} alt="Free icon" />
-              Free mode
+              <img src={startIcon} alt="Start icon" />
+              Start game
             </button>
           </div>
 

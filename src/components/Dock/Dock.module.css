@@ -40,11 +40,13 @@
   gap: 50px;
 }
 
-.gameModeSelectBtn {
+.startBtn {
   height: 40px;
   width: 140px;
 
   border: none;
+
+  background-color: rgb(115, 189, 224);
 
   --pixel: 4px;
   clip-path: polygon(
@@ -77,14 +79,6 @@
 
   font-size: 0.85rem;
   font-weight: 600;
-}
-
-.timedBtn {
-  background-color: rgb(136, 167, 240);
-}
-
-.freeBtn {
-  background-color: rgb(115, 189, 224);
 }
 
 /* targetsContainer */
